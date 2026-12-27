@@ -107,6 +107,7 @@ public abstract partial class CollectionContainer
         for (int i = 0; i < count; i++)
             if (PageTarget(i) is Widget row && row.IsEnabled() && !row.IsHidden()) yield return row;
     }
+    internal void ResetSelectionAnchor() => anchor = null;
     public bool SelectAllRows() => Selection.Multiple && Selection.Replace(this, SelectableRows().Select(KeyFor));
     public bool ToggleCurrentSelection()
     {
