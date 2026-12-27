@@ -66,11 +66,14 @@ public abstract partial class InputScope
         input.CurrentTarget = this as Widget;
         if (input.Prevented || !CanRun(action,input)) return false;
         var target = this as Widget ?? input.Target;
+        var manager = this as UIManager ?? target?.Manager;
+        using var origin = new UIManager.OriginScope(manager, ActionOrigin.Input);
         if (target != null && !target.Route("Command",true,action,ActionOrigin.Input))
         {
             input.Prevent();
             return false;
         }
+        if (Destroyed || target?.Destroyed == true || target != null && target.Manager != manager) return false;
         action.Action(input);
         target?.Route("Command",false,action,ActionOrigin.Input);
         return true;
@@ -79,6 +82,25 @@ public abstract partial class InputScope
 
 public sealed partial class UIManager
 {
+    internal ActionOrigin CurrentOrigin { get; private set; }
+    internal readonly struct OriginScope : IDisposable
+    {
+        private readonly UIManager? manager;
+        private readonly ActionOrigin previous;
+
+        public OriginScope(UIManager? manager, ActionOrigin origin)
+        {
+            this.manager = manager;
+            previous = manager?.CurrentOrigin ?? ActionOrigin.Programmatic;
+            if (manager != null) manager.CurrentOrigin = origin;
+        }
+
+        public void Dispose()
+        {
+            if (manager != null) manager.CurrentOrigin = previous;
+        }
+    }
+
     public event Action? Stopping, InputReset;
     public event Action<IReadOnlyList<Widget>>? FocusPathChanged;
     public bool HasSearchQuery => TypeToFind.HasQuery;

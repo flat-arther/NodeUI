@@ -43,7 +43,7 @@ public partial class Dropdown
     private bool Signal(string action, bool before, EventHandler<OperationEvent>? handler, object? detail = null)
     {
         if (handler == null) return !Destroyed;
-        var e = new OperationEvent(this,action,detail,before,ActionOrigin.Programmatic);
+        var e = new OperationEvent(this,action,detail,before,Manager?.CurrentOrigin ?? ActionOrigin.Programmatic);
         handler(this,e);
         return !e.Cancelled && !Destroyed;
     }

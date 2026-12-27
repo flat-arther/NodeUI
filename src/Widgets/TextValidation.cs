@@ -46,7 +46,7 @@ public partial class EditBox
 
     private bool NotifyEdit(string name, bool before, EventHandler<OperationEvent>? handler, object? detail = null)
     {
-        var e = new OperationEvent(this, name, detail, before, ActionOrigin.Programmatic);
+        var e = new OperationEvent(this, name, detail, before, Manager?.CurrentOrigin ?? ActionOrigin.Programmatic);
         handler?.Invoke(this, e);
         return !e.Cancelled && !Destroyed;
     }
@@ -107,11 +107,11 @@ public partial class EditBox
         var manager = Manager;
         if (manager == null) throw new InvalidOperationException("Async validation requires a mounted editor.");
         validation = new CancellationTokenSource();
-        _ = RunValidation(manager, text, commit, validation, validation.Token);
+        _ = RunValidation(manager, text, commit, validation, validation.Token, manager.CurrentOrigin);
         return false;
     }
 
-    private async Task RunValidation(UIManager manager, string text, bool commit, CancellationTokenSource request, CancellationToken token)
+    private async Task RunValidation(UIManager manager, string text, bool commit, CancellationTokenSource request, CancellationToken token, ActionOrigin origin)
     {
         ValidationResult? result;
         try { result = await AsyncValidator!(text, token).ConfigureAwait(false); }
@@ -121,8 +121,9 @@ public partial class EditBox
         manager.PostEdit(() =>
         {
             if (validation != request || Manager != manager || Destroyed) return;
+            using var scope = new UIManager.OriginScope(manager, origin);
             validation = null;
-            request?.Dispose();
+            request.Dispose();
             FinishValidation(text, result ?? new ValidationResult(Services.T("edit.invalid")), commit);
         });
     }

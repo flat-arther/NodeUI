@@ -18,6 +18,20 @@ using (var restart = new UIManager(new UIOptions()))
 }
 var ui = new UIManager();
 Widget Focused() => ui.FocusedWidget ?? throw new Exception("Expected a focused widget");
+using (var origins = new UIManager(new UIOptions()))
+{
+    var control = new Checkbox("origin");
+    var originsSeen = new List<ActionOrigin>();
+    control.ValueChanging += (_, e) => originsSeen.Add(e.Origin);
+    control.ValueChanged += (_, e) => originsSeen.Add(e.Origin);
+    origins.Add(control);
+    origins.Dispatch(UIActions.Toggle);
+    origins.BeginTick(); origins.EndTick();
+    control.Toggle();
+    origins.BeginTick(); origins.EndTick();
+    Check(originsSeen.SequenceEqual(new[] { ActionOrigin.Input, ActionOrigin.Input, ActionOrigin.Programmatic, ActionOrigin.Programmatic }),
+        "input origin survives deferred events and resets");
+}
 var independent = new List<string>();
 using (var otherManager = new UIManager(new UIOptions { Say = independent.Add, Translate = (key, _) => "local " + key }))
 {

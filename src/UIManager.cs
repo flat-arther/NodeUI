@@ -23,6 +23,7 @@ namespace NodeUI
             public int MountRevision;
             public int Generation;
             public int Tick;
+            public ActionOrigin Origin;
             public Action Callback = default!;
         }
 
@@ -621,6 +622,7 @@ namespace NodeUI
         public bool SetFocus(Widget? widget, bool announce = true, int direction = 0, bool exact = false,
             ActionOrigin origin = ActionOrigin.Programmatic)
         {
+            if (origin == ActionOrigin.Programmatic) origin = CurrentOrigin;
             // Only an intentional transition can be vetoed. A disappearing root or hidden
             // owner must always let the manager repair its path.
             var previous = FocusedWidget;
@@ -790,6 +792,7 @@ namespace NodeUI
                 MountRevision = widget?.MountRevision ?? 0,
                 Generation = _completionGeneration,
                 Tick = _completionTick + 1,
+                Origin = CurrentOrigin,
                 Callback = callback,
             });
         }
@@ -838,7 +841,10 @@ namespace NodeUI
                 if (completion.Tick > _completionTick)
                     waiting.Add(completion);
                 else
+                {
+                    using var scope = new OriginScope(this, completion.Origin);
                     Run(completion.Callback, widget?.Id);
+                }
             }
             var queued = _completions;
             _completions = waiting.Where(c => c.Generation == _completionGeneration).ToList();
@@ -946,6 +952,7 @@ namespace NodeUI
         /// <summary>Offers a typed character to the focus path, leaf first, until a handler consumes it.</summary>
         public void DispatchChar(CharInputEvent e)
         {
+            using var scope = new OriginScope(this, ActionOrigin.Input);
             ValidateInputFocus();
             for (int i = _currentPath.Count - 1; i >= 0; i--)
             {
