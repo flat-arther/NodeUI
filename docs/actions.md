@@ -209,7 +209,10 @@ Containers expose actions according to their navigation policy. Panels use contr
 | --- | --- |
 | `NextSuggestion` | DownArrow |
 | `PreviousSuggestion` | UpArrow |
-| `AcceptSuggestion` | Tab |
+| `OpenSuggestions` | Ctrl+Space |
+| `AcceptSuggestion` | Enter |
+| `PreviousInput` | PageUp |
+| `NextInput` | PageDown |
 | `DismissSuggestions` | Escape |
 
 ## Items and trees

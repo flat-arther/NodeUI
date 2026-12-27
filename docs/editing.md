@@ -67,7 +67,24 @@ Destruction releases document references. Managed strings cannot be reliably era
 
 Set Suggestions to TextSuggestions with Items, Provider or AsyncProvider. Choose Prefix,
 Substring or Fuzzy matching. MinimumLength, DelayMilliseconds and HistoryLimit are configurable.
-Up and Down browse, Tab accepts and Escape dismisses. The editor keeps focus.
+The default Suggest mode announces the count when matches change. OpenSuggestions
+requests a list even below MinimumLength. The editor keeps focus. NextSuggestion and
+PreviousSuggestion wrap. AcceptSuggestion replaces the text without committing.
+DismissSuggestions leaves the draft intact. See [suggested inputs](actions.md).
+
+Use CompleteWord to replace the whitespace-delimited token at the caret or FirstWordOnly
+to restrict completion to a leading command. Choices supplies TextSuggestion objects
+with insertion text, spoken label, description and application value. Prefix matches
+precede substring and fuzzy matches. ResultLimit zero leaves results unlimited.
+Announcement supports Count, First, Both and None. Append selects an inline suffix
+for prefix matches. SuggestAppend also announces matches. Opening, changing and
+accepting have cancellable before events and corresponding after events.
+
+HistoryLimit defaults to zero. A positive limit remembers distinct committed inputs
+on the TextSuggestions instance. PreviousInput and NextInput recall older and newer
+entries and restore the unfinished draft at the newest end. Set IncludeHistory to
+false to keep history separate from completion results. Use a separate instance
+per field unless sharing input history is intentional. Sensitive fields suppress both.
 Providers should return data only. The async provider can run on a worker thread after debounce.
 Results are applied on the UI thread. Use RefreshSuggestions for an explicit refresh.
 
