@@ -73,11 +73,26 @@ namespace NodeUI
         /// <summary>Children of this widget speak "n of m".</summary>
         public bool PositionChildren { get; set; }
 
+        public void RememberChild(Widget child)
+        {
+            CheckAlive();
+            if (child != null && child.Parent != this) throw new ArgumentException("Expected a direct child.", nameof(child));
+            LastFocusedChild = child;
+            LastFocusedKey = child?.EffectiveFocusKey;
+        }
+
+        public void RememberChildKey(string key)
+        {
+            CheckAlive();
+            LastFocusedChild = null;
+            LastFocusedKey = key;
+        }
+
         public Widget LastFocusedChild { get; internal set; }
         public string LastFocusedKey { get; internal set; }
 
         /// <summary>Roots only: controls underneath keep unfinished edits, open lists and searches while this has focus.</summary>
-        internal bool PreservesPreviousFocus { get; set; }
+        public bool PreservesPreviousFocus { get; set; }
 
         internal bool Unmounting;
         internal int MountRevision;
@@ -111,7 +126,7 @@ namespace NodeUI
         /// <summary>Optional live description renderer. Returning null uses the ordinary Description.</summary>
         public Func<string> DescriptionOverride { get => _descriptionOverride; set => SetProperty(ref _descriptionOverride, value, nameof(DescriptionOverride)); }
         /// <summary>Additional text for the focused widget's Interface review buffer.</summary>
-        internal Func<string[]> ReviewDetails { get; set; }
+        public Func<string[]> ReviewDetails { get; set; }
         public Dynamic<string> State { get => _state; set => SetProperty(ref _state, value, nameof(State)); }
 
         /// <summary>Role name, spoken through the "role.&lt;name&gt;" locale key when one exists.</summary>

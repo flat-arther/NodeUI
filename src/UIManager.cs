@@ -48,7 +48,7 @@ namespace NodeUI
         {
             internal Widget Root;
             internal List<(string Key, int Index)> Chain;
-            internal string Key;
+            public string Key { get; internal set; }
         }
 
         private const int MaxPasses = 32;
@@ -197,7 +197,7 @@ namespace NodeUI
         private bool Visible(Widget widget) => widget != null && widget.Manager == this && !widget.IsHidden();
 
         /// <summary>The widget focus lands on when moving to <paramref name="widget"/>: its deepest default descendant.</summary>
-        internal Widget FocusTarget(Widget widget, int direction)
+        public Widget FocusTarget(Widget widget, int direction)
         {
             if (!Visible(widget)) return null;
             var child = direction != 0 ? widget.GetEntryChild(direction) : widget.GetDefaultChild();
@@ -456,13 +456,12 @@ namespace NodeUI
         {
             Attachment?.Dispose();
             Attachment = null;
-            Stopping?.Invoke();
+            if (Running) Stopping?.Invoke();
             _charSubscription?.Dispose();
             _charSubscription = null;
-            Services.SetImeTarget(null);
+            if (Running) Services.SetImeTarget(null);
             Clear();
             _history.Clear();
-            ClearBindings();
             Running = false;
             ReleaseResources(true);
             Emit(_stopped, new WidgetEvent());
@@ -473,6 +472,9 @@ namespace NodeUI
             if (Destroyed || Destroying) return;
             Destroying = true;
             Stop();
+            ClearBindings();
+            Stopping = InputReset = null;
+            FocusPathChanged = null;
             ReleaseResources(false);
             Destroyed = true;
             Destroying = false;
@@ -575,7 +577,7 @@ namespace NodeUI
         /// <summary>Default wrap listener: every container wrap, including type-to-find results, clicks.</summary>
         internal void HandleNavigationWrap() => PlayNavigationWrap();
 
-        internal void PlayNavigationWrap()
+        public void PlayNavigationWrap()
         {
             try { Services.Play("NavigationWrap"); }
             catch (Exception e) { Services.LogError($"[UIManager] wrap sound: {e}"); }

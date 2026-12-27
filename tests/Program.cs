@@ -9,6 +9,13 @@ void Check(bool value, string name)
 
 var output = new List<string>();
 Host.Default.Say = output.Add;
+using (var restart = new UIManager(new UIOptions()))
+{
+    restart.Start();
+    restart.Stop();
+    restart.Start();
+    Check(restart.GetAction("UI.ReadPath") != null, "restart preserves built-in actions");
+}
 var ui = new UIManager();
 var independent = new List<string>();
 using (var otherManager = new UIManager(new UIOptions { Say = independent.Add, Translate = (key, _) => "local " + key }))
