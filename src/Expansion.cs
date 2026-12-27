@@ -94,7 +94,7 @@ public partial class Widget : IExpandable
             if (Expanded && SpeakItemCount && (Host.TreeCounts() ?? true))
             {
                 int count = GetVisibleChildren().Count;
-                value = Join(value, Host.T(count == 1 ? "tree.item_count_one" : "tree.item_count", new { count }));
+                value = Join(value, Host.T(count == 1 ? "tree.item_count_one" : "tree.item_count", ("count", count)));
             }
             return value;
         }

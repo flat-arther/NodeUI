@@ -16,7 +16,7 @@ var list = new ListWidget("list");
 var box = list.Add(new Checkbox("toggle") { Label = "Music", RawValue = true, Value = "75%" });
 ui.Add(list);
 Flush();
-Check(box.IsFocused && box.GetState().Contains("value.checked") && box.GetValue() == "75%", "independent checked state and value");
+Check(box.IsFocused && box.GetState().Contains(Host.T("value.checked")) && box.GetValue() == "75%", "independent checked state and value");
 
 var route = new List<string>();
 list.PreviewAction += (_, e) => route.Add("capture");
@@ -54,7 +54,7 @@ void Press(Key key) {
 }
 var detail = box.AddChild(new Item("detail") { Label = "Bass" });
 Press(Key.RightArrow);
-Check(box.Expanded && box.GetState().Contains("value.expanded") && !detail.IsHidden(), "inline checkbox");
+Check(box.Expanded && box.GetState().Contains(Host.T("value.expanded")) && !detail.IsHidden(), "inline checkbox");
 Press(Key.Space);
 Check(box.Expanded && box.IsChecked, "activation independent of expansion");
 Press(Key.DownArrow);
@@ -70,7 +70,7 @@ Check(box.IsFocused && !box.Expanded, "submenu returns");
 void Type(string text) { ui.DispatchChar(new CharInputEvent { Text = text }); Flush(); }
 output.Clear();
 Type("m");
-Check(box.SearchPosition == (1,1) && output.Count == 1, "single search result is one of one");
+Check(box.SearchPosition == (1,1) && output.Count == 1 && output[0].Contains("1 of 1"), "single search result is one of one");
 output.Clear();
 Type("u");
 Check(box.SearchPosition == (1,1) && output.Count == 1, "refining current match speaks again");

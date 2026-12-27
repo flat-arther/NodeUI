@@ -4,9 +4,9 @@ namespace NodeUI;
 
 public static class Host
 {
-    public static Func<string,object?,string> Translate = (key, _) => key;
-    public static string T(string key, object? args = null) => Translate(key,args);
-    public static Func<string,bool> Has = _ => false;
+    public static Func<string,(string Name,object? Value)[],string> Translate = English.Format;
+    public static string T(string key, params (string Name,object? Value)[] args) => Translate(key,args);
+    public static Func<string,bool> Has = English.Text.ContainsKey;
     public static Action<string> Say = _ => {};
     public static Action Silence = () => {};
     public static Action<string> Play = _ => {};

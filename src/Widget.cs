@@ -271,7 +271,7 @@ namespace NodeUI
             {
                 Id = "QuickNav." + key, Key = key, Alt = true, AllowRepeat = false,
                 When = e => Visible(), Available = Available,
-                HelpText = () => Host.T(QuickNavHelp, new { label = label?.Invoke() ?? GetLabel() }),
+                HelpText = () => Host.T(QuickNavHelp, ("label", label?.Invoke() ?? GetLabel())),
                 Action = e =>
                 {
                     e.Prevent();
@@ -567,6 +567,12 @@ namespace NodeUI
         public virtual string GetValue() => _value.Get() ?? "";
         public virtual string GetDescription() => _descriptionOverride?.Invoke() ?? _description.Get() ?? "";
 
+        protected void Deliver(string text)
+        {
+            if (Manager != null) Manager.Announce(text);
+            else Host.Say(text);
+        }
+
         public virtual string GetState()
         {
             var state = _state.Get() ?? "";
@@ -574,6 +580,10 @@ namespace NodeUI
                 state = Join(state, Host.T(check == CheckState.Mixed ? "value.mixed" :
                     check == CheckState.Checked ? "value.checked" : "value.unchecked"));
             if (ExpandedState is bool open) state = Join(state, ExpansionText(open));
+            if (Selected.Get()) state = Join(state, Host.T("state.selected"));
+            if (Busy.Get()) state = Join(state, Host.T("state.busy"));
+            if (Required.Get()) state = Join(state, Host.T("state.required"));
+            if (ValidationError.IsSet) state = Join(state, ValidationError.Get());
             if (!IsEnabled()) state = Join(Host.T("state.disabled"), state);
             return state;
         }
@@ -583,7 +593,7 @@ namespace NodeUI
         public virtual string GetPositionString()
         {
             if (SearchPosition is var result && result.HasValue)
-                return Host.T("position", new { index = result.Value.Index, total = result.Value.Total });
+                return Host.T("position", ("index", result.Value.Index), ("total", result.Value.Total));
             for (var ancestor = Parent; ancestor != null; ancestor = ancestor.Parent)
             {
                 if (!(ancestor is ICellPositionProvider provider)) continue;
@@ -593,7 +603,7 @@ namespace NodeUI
             if (Parent != null && Parent.PositionChildren)
             {
                 var (index, total) = GetVisiblePosition();
-                if (index > 0) return Host.T("position", new { index, total });
+                if (index > 0) return Host.T("position", ("index", index), ("total", total));
             }
             return "";
         }
@@ -640,7 +650,7 @@ namespace NodeUI
         {
             var speech = BuildSpeech(elements);
             if (speech == "") return false;
-            Host.Say(speech);
+            Deliver(speech);
             return true;
         }
 

@@ -183,12 +183,12 @@ namespace NodeUI.Widgets
         internal string Mask(string text) =>
             PasswordMask && !string.IsNullOrEmpty(text) ? new string('*', text.Length) : text ?? "";
 
-        private static void Say(string text) => Host.Say(text);
+        private void Say(string text) => Deliver(text);
 
-        private static void SayLines(string first, string second)
+        private void SayLines(string first, string second)
         {
-            Host.Say(first);
-            Host.Say(second);
+            Deliver(first);
+            Deliver(second);
         }
 
         // Edit lifecycle.
@@ -222,15 +222,15 @@ namespace NodeUI.Widgets
             {
                 if (_buffer.Length > SpeakLimit)
                 {
-                    Say(Host.T("edit.activate_selected_count", new { label, count = _buffer.Length }));
+                    Say(Host.T("edit.activate_selected_count", ("label", label), ("count", _buffer.Length)));
                     return;
                 }
                 var spoken = Mask(_buffer);
-                Say(Host.T("edit.activate_selected", new { label, text = spoken == "" ? Host.T("edit.blank") : spoken }));
+                Say(Host.T("edit.activate_selected", ("label", label), ("text", spoken == "" ? Host.T("edit.blank") : spoken)));
             }
             else
             {
-                Say(Host.T("edit.activate", new { label, text = LineText(CurrentLine) }));
+                Say(Host.T("edit.activate", ("label", label), ("text", LineText(CurrentLine))));
             }
         }
 
@@ -255,7 +255,7 @@ namespace NodeUI.Widgets
             _value = text;
             Complete(OnValueChange, new ValueChangeEvent { When = EventWhen.After, OldValue = old, Value = text });
             // AlwaysEdit boxes commit on every Enter as part of normal use; listeners confirm if they need to.
-            if (!_alwaysEdit) Host.Say(Host.T("edit.committed", new { text = Mask(text) }));
+            if (!_alwaysEdit) Deliver(Host.T("edit.committed", ("text", Mask(text))));
             return true;
         }
 
@@ -269,7 +269,7 @@ namespace NodeUI.Widgets
             ResetMovement();
             ClearHistory();
             if (HasFocus) Manager?.UpdateImeTarget();
-            Host.Say(Host.T("edit.cancelled"));
+            Deliver(Host.T("edit.cancelled"));
             if (changed) FireTextChanged();
         }
 
@@ -493,8 +493,8 @@ namespace NodeUI.Widgets
 
         private string FormatSpan(string key, string text) => text.Length > SpeakLimit
             || (text.Length > 1 && string.IsNullOrWhiteSpace(text))
-            ? Host.T(key + "_count", new { count = text.Length })
-            : Host.T(key, new { text = Mask(SpeakableChar(text)) });
+            ? Host.T(key + "_count", ("count", text.Length))
+            : Host.T(key, ("text", Mask(SpeakableChar(text))));
 
         private string FormatSelected(string text) => FormatSpan("edit.selected", text);
         private string FormatUnselected(string text) => FormatSpan("edit.unselected", text);

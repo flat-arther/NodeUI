@@ -83,6 +83,15 @@ namespace NodeUI
 
         public static UIManager Instance { get; private set; }
 
+        public Action<string> Output { get; set; } = Host.Say;
+        public event Action<string> Announced;
+        public void Announce(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            Output(text);
+            Announced?.Invoke(text);
+        }
+
         public UIManager()
         {
             Instance = this;
@@ -817,7 +826,7 @@ namespace NodeUI
         private static void Run(Action callback, string owner)
         {
             try { callback(); }
-            catch (Exception e) { Host.LogError(Host.T("input.handler_error", new { handler = owner ?? "UIManager", error = e.ToString() })); }
+            catch (Exception e) { Host.LogError(Host.T("input.handler_error", ("handler", owner ?? "UIManager"), ("error", e.ToString()))); }
         }
 
         // Speech.
@@ -853,7 +862,7 @@ namespace NodeUI
                 }
                 catch (Exception e)
                 {
-                    Host.LogError(Host.T("input.handler_error", new { handler = widget.Id, error = e.ToString() }));
+                    Host.LogError(Host.T("input.handler_error", ("handler", widget.Id), ("error", e.ToString())));
                 }
             }
             return parts;
@@ -864,7 +873,7 @@ namespace NodeUI
             var parts = BuildAnnouncement(path, divergence);
             foreach (var part in parts)
             {
-                Host.Say(part);
+                Announce(part);
             }
             return parts.Count > 0;
         }
@@ -890,9 +899,7 @@ namespace NodeUI
         internal static string ChordText(InputBinding binding)
         {
             if (binding == null) return Host.T("modsettings.unbound");
-            return Host.T("modsettings.chord", new { ctrl = binding.Ctrl ? Host.T("modsettings.ctrl") : "",
-                alt = binding.Alt ? Host.T("modsettings.alt") : "", shift = binding.Shift ? Host.T("modsettings.shift") : "",
-                gui = binding.Gui ? Host.T("modsettings.gui") : "", key = UIManager.KeyName(binding.Key) });
+            return Host.T("modsettings.chord", ("ctrl", binding.Ctrl ? Host.T("modsettings.ctrl") : ""), ("alt", binding.Alt ? Host.T("modsettings.alt") : ""), ("shift", binding.Shift ? Host.T("modsettings.shift") : ""), ("gui", binding.Gui ? Host.T("modsettings.gui") : ""), ("key", UIManager.KeyName(binding.Key)));
         }
 
         public static string KeyName(Key key)

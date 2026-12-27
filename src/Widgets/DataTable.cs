@@ -170,7 +170,7 @@ namespace NodeUI.Widgets
             var info = base.GetInfo();
             if (RowIndex == 0)
             {
-                info.Position = Host.T("table.header_position", new { column = ColumnIndex + 1, columns = Table.Columns.Count });
+                info.Position = Host.T("table.header_position", ("column", ColumnIndex + 1), ("columns", Table.Columns.Count));
                 return info;
             }
             bool force = !IsFocused || Table.LastSpokenRowKey == null || Table.LastSpokenColumnKey == null;
@@ -179,10 +179,7 @@ namespace NodeUI.Widgets
             if (force || Table.LastSpokenColumnKey != Column.Key) AddUnique(parts, Column.Header.Get());
             AddUnique(parts, GetLabel());
             info.Label = string.Join(", ", parts);
-            info.Position = Host.T("grid_position", new
-            {
-                row = SearchPosition?.Index ?? RowIndex, rows = SearchPosition?.Total ?? Table.RowCount, column = ColumnIndex + 1, columns = Table.Columns.Count,
-            });
+            info.Position = Host.T("grid_position", ("row", SearchPosition?.Index ?? RowIndex), ("rows", SearchPosition?.Total ?? Table.RowCount), ("column", ColumnIndex + 1), ("columns", Table.Columns.Count));
             return info;
         }
 

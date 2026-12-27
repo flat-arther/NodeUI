@@ -55,7 +55,7 @@ namespace NodeUI.Widgets
         {
             var label = GetLabel().Split('\n')[0];
             if (!Activate(input)) return false;
-            Host.Say(Host.T("input.button_pressed", new { label }));
+            Deliver(Host.T("input.button_pressed", ("label", label)));
             return true;
         }
 

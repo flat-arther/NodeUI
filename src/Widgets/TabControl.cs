@@ -75,7 +75,7 @@ namespace NodeUI.Widgets
                     Id = "SelectPage." + index, Key = digits[index], Ctrl = true, AllowRepeat = false,
                     Group = InputBindingGroups.Navigation, When = e => Present(),
                     Available = () => Present() && GetTab(index).IsEnabled(),
-                    HelpText = () => Host.T("input.select_tab", new { label = GetTab(index).GetLabel() }),
+                    HelpText = () => Host.T("input.select_tab", ("label", GetTab(index).GetLabel())),
                     Action = e => { e.Prevent(); if (index != ActiveIndex) SetActivePage(index); },
                 });
             }

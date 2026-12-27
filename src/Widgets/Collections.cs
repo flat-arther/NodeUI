@@ -77,7 +77,7 @@ public sealed class VirtualList : ListWidget, ICellPositionProvider
         ReplaceChildren(rows, announce: false);
     }
     public string GetCellPositionString(Widget widget) => widget.Parent == this
-        ? Host.T("position", new { index = start + widget.IndexInParent + 1, total = Count }) : "";
+        ? Host.T("position", ("index", start + widget.IndexInParent + 1), ("total", Count)) : "";
     private int Current => start + (GetFocusedChild()?.IndexInParent ?? 0);
     public bool GoTo(int index)
     {

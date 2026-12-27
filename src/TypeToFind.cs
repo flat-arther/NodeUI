@@ -40,7 +40,7 @@ namespace NodeUI
             if (!accepts) text = "";
             if (_composition == text) return accepts;
             _composition = text;
-            if (text.Length > 0) Host.Say(text);
+            if (text.Length > 0) _manager.Announce(text);
             return accepts;
         }
 
@@ -72,7 +72,7 @@ namespace NodeUI
             int length = _query.Length;
             int remove = length >= 2 && char.IsLowSurrogate(_query[length - 1]) && char.IsHighSurrogate(_query[length - 2]) ? 2 : 1;
             _query = _query.Substring(0, length - remove);
-            if (_query.Length == 0) { Reset(); Host.Say(Host.T("modsettings.search_cleared")); return true; }
+            if (_query.Length == 0) { Reset(); _manager.Announce(Host.T("modsettings.search_cleared")); return true; }
             var matches = Results(scope);
             if (matches.Count == 0) { NoMatch(); return false; }
             return Choose(matches[0].Candidate.Widget);
@@ -99,7 +99,7 @@ namespace NodeUI
         internal bool Clear(Container scope)
         {
             if (!Active(scope)) return false;
-            Reset(); Host.Say(Host.T("modsettings.search_cleared")); return true;
+            Reset(); _manager.Announce(Host.T("modsettings.search_cleared")); return true;
         }
 
         internal void FocusChanged(IReadOnlyList<Widget> path)
@@ -163,6 +163,6 @@ namespace NodeUI
             if (scope is Tree) foreach (var node in scope.Walk().Where(w => w.Expanded)) node.ClearDescent();
         }
 
-        private static void NoMatch() => Host.Say(Host.T("modsettings.search_no_match"));
+        private void NoMatch() => _manager.Announce(Host.T("modsettings.search_no_match"));
     }
 }

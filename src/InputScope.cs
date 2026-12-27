@@ -189,7 +189,7 @@ namespace NodeUI
                 if (!active) return;
                 active = false;
                 try { cleanup(); }
-                catch (Exception e) { Host.LogError(Host.T("input.handler_error", new { handler = DebugName, error = e.ToString() })); }
+                catch (Exception e) { Host.LogError(Host.T("input.handler_error", ("handler", DebugName), ("error", e.ToString()))); }
             }
             list.Add(Release);
             return Release;
