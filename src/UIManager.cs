@@ -605,6 +605,21 @@ namespace NodeUI
         /// Moves focus to <paramref name="widget"/>'s focus target (or exactly to it), or clears focus for null.
         /// <paramref name="direction"/> is 1 or -1 when focus arrives by navigation, so containers enter at an edge.
         /// </summary>
+        public bool Focus(Widget widget, FocusOptions options = default)
+        {
+            if (widget == null || widget.Manager != this || widget.Root != GetTop()) return false;
+            if (FocusedWidget == widget && options.Exact)
+                return options.Announcement != AnnouncementMode.Always || Refocus();
+            var previous = FocusedWidget;
+            if (previous != widget && !widget.Route("Focus", true, previous, options.Origin)) return false;
+            if (FocusedWidget != previous) return FocusedWidget == widget;
+            if (!SetFocus(widget, options.Announcement != AnnouncementMode.Never, exact: options.Exact)) return false;
+            if (previous == FocusedWidget)
+                return options.Announcement != AnnouncementMode.Always || Refocus();
+            FocusedWidget?.Route("Focus", false, previous, options.Origin);
+            return true;
+        }
+
         public bool SetFocus(Widget widget, bool announce = true, int direction = 0, bool exact = false)
         {
             var path = widget == null ? new List<Widget>() : BuildFocusPath(widget, direction, exact);
