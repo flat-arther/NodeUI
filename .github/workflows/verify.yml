@@ -1,0 +1,31 @@
+name: Verify NodeUI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  library:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build src -c Release
+      - run: dotnet run --project tests -c Release
+      - run: dotnet run --project tests -c Release -p:TestStandard=true
+      - run: dotnet pack src -c Release -o artifacts
+      - run: dotnet run --project examples/ConsoleHost -- --check
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:Path = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer;$env:Path"
+          dotnet publish tests -c Release -r win-x64
+          if ($LASTEXITCODE) { exit 1 }
+          ./tests/bin/Release/net10.0/win-x64/publish/Checks.exe
+      - if: runner.os == 'Linux'
+        run: |
+          dotnet publish tests -c Release -r linux-x64
+          ./tests/bin/Release/net10.0/linux-x64/publish/Checks

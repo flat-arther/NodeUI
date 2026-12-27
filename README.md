@@ -6,7 +6,7 @@ A headless, keyboard-navigable UI for .NET Standard 2.0 and .NET 10. The library
 using NodeUI;
 using NodeUI.Widgets;
 
-using var ui = new UIManager { Output = Console.WriteLine };
+using var ui = new UIManager(new UIOptions { Say = Console.WriteLine });
 ui.Start();
 var settings = new Tree("settings") { Label = "Settings" };
 var audio = settings.Add(new Checkbox("audio") { Label = "Audio", RawValue = true });
@@ -32,6 +32,13 @@ See [editing text](docs/editing.md) for editing policies, validation, privacy an
 Call the manager on one thread. A turn runs pending callbacks and coalesces announcements.
 Use the host event loop or pump turns after input and external notifications. No timer is required to detect changes.
 See [architecture](docs/architecture.md) for ownership and verification.
+
+## Consumption
+
+NodeUI is MIT licensed. [Release and migration notes](docs/releases.md) describe
+the preview package. Run `dotnet pack src -c Release -o artifacts` from the checkout,
+then `dotnet run --project examples/ConsoleHost -- --check` to exercise a local
+NuGet consumer. Omit `--check` for interactive use.
 
 ## Verification
 

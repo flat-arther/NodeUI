@@ -98,7 +98,7 @@ namespace NodeUI.Widgets
         }
     }
 
-    /// <summary>The in-game view. Game action bindings (<see cref="Services.RegisterGameAction"/>) apply only here.</summary>
+    /// <summary>The in-game view. The host supplies gameplay actions for this scope.</summary>
     public partial class GameView : Widget
     {
         public GameView(string? id = null) : base(id)

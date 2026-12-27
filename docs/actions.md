@@ -25,6 +25,13 @@ button.RegisterAction(new UIAction {
 });
 ```
 
+Use UIActions constants for built-in IDs and strings for custom commands. A
+manager action with Global set takes precedence over the active focus path.
+Other manager actions run last. Priority orders discovery within each scope,
+highest first, with registration order breaking ties. Set it before registration.
+Cancel a before event to veto the operation, StopPropagation to stop event routing,
+and Prevent on input to consume the command.
+
 Registration replaces an ID on the same scope. Call `RemoveAction` to unregister it. Use side-effect-free predicates for availability and context. The cancellable Command event precedes execution and the after event follows execution. Call `Prevent()` in the handler to consume the action. Set `Phase` to `ActionPhase.Released` for release actions.
 
 ## Reading the reference

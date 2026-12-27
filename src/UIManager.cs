@@ -606,8 +606,7 @@ namespace NodeUI
         }
 
         /// <summary>
-        /// Moves focus to <paramref name="widget"/>'s focus target (or exactly to it), or clears focus for null.
-        /// <paramref name="direction"/> is 1 or -1 when focus arrives by navigation, so containers enter at an edge.
+        /// Moves focus inside the active root using the requested announcement and targeting policy.
         /// </summary>
         public bool Focus(Widget widget, FocusOptions options = default)
         {

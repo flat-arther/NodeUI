@@ -10,6 +10,7 @@ public abstract partial class InputScope
     private readonly List<UIAction> actions = new();
     public IReadOnlyList<UIAction> Actions => actions.AsReadOnly();
     public UIAction? GetAction(string id) => actions.Find(a => a.Id == id);
+    /// <summary>Register a command or replace an existing command with the same ID in this scope.</summary>
     public UIAction RegisterAction(UIAction action)
     {
         CheckAlive();
@@ -84,6 +85,7 @@ public sealed partial class UIManager
 
     private bool IsGlobal(string id) => GetAction(id)?.Global == true;
 
+    /// <summary>Route an action through global, focused, ancestor and manager scopes. Returns true when consumed.</summary>
     public bool Dispatch(string actionId, ActionPhase phase = ActionPhase.Started)
     {
         ValidateInputFocus();
@@ -103,6 +105,7 @@ public sealed partial class UIManager
         return input.Prevented;
     }
 
+    /// <summary>List currently eligible commands in route order, resolving duplicate IDs to the nearest eligible scope.</summary>
     public IReadOnlyList<UIAction> GetAvailableActions(ActionPhase phase = ActionPhase.Started)
     {
         var result = new List<UIAction>();
@@ -126,6 +129,8 @@ public sealed partial class UIManager
         return result;
     }
 
+    /// <summary>Offer committed text to the focused input path.</summary>
     public bool DispatchText(string text) => ProcessText(text);
+    /// <summary>Update transient IME composition without committing it.</summary>
     public bool UpdateComposition(string text) => Compose(text);
 }

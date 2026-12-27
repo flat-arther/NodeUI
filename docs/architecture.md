@@ -99,3 +99,24 @@ pagination to be reconfigured. Grids and tables use their existing in-memory dat
 The checks cover cancellation, uneven and empty pages, keyboard stride, cross-page search,
 branch collapse, column preservation, stale loads and a 100,000-row source on both managed
 targets and the native executable.
+
+## Host output and diagnostics
+
+Each mounted widget resolves Services through its manager. Detached widgets use
+Host.Default. Use independent options for independent contexts. Custom translators
+must also supply Has for role and table label lookup. Localize count forms using
+the count argument. The host chooses its plural rules.
+
+AccessibleNode snapshots include role, hierarchy depth, stable key, spoken fields,
+state and local action IDs. Read the manager's GetAvailableActions for routed
+commands. Minimal verbosity skips descriptions, positions and shortcuts. Detailed
+verbosity appends ContextHint when supplied. FormatBraille receives a separate
+snapshot during focus reading. LivePriority.Immediate delivers now, Polite keeps
+the latest text per region until EndTick and Off suppresses delivery.
+
+Diagnostics.GetTree and GetFocusPath snapshot identity without reading text.
+Diagnostics.Validate checks membership, parent links, IDs, focus visibility and
+the active root. Run it after a batch or a turn. The checks executable includes
+a reproducible 1,000-operation mutation sequence and 100 random page jumps on
+a virtual source with one million rows. The allocation bound counts created rows,
+independent of machine speed.
