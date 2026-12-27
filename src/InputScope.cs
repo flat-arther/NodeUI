@@ -60,7 +60,15 @@ namespace NodeUI
         protected T Emit<T>(EventSource<T> source, T payload) where T : WidgetEvent
         {
             payload.Widget = this as Widget;
-            if (source != null && this is Widget widget) widget.Manager?.TypeToFind.WidgetEvent(source.Name, payload);
+            if (source != null && this is Widget widget)
+            {
+                bool? before = payload is ActionEvent a ? a.When == EventWhen.Before :
+                    payload is ValueChangeEvent v ? v.When == EventWhen.Before : (bool?)null;
+                if (before.HasValue && !widget.Route(source.Name, before.Value, payload,
+                    payload is ActionEvent input && input.Input != null ? ActionOrigin.Input : ActionOrigin.Programmatic)
+                    && before.Value) { payload.Prevent(); return payload; }
+                if (before != true) widget.Manager?.TypeToFind.WidgetEvent(source.Name, payload);
+            }
             if (source == null || (Destroyed && !AllowAfterDestroy(source))) return payload;
             return source.Throw(payload);
         }
