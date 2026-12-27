@@ -140,14 +140,22 @@ namespace NodeUI
         private List<SearchResult> Results(Container scope)
         {
             var anchor = _manager.FindByFocusKey(scope, _anchorKey) ?? _manager.FocusedWidget;
-            return TypeaheadSearch.FindResults(scope, _query, anchor).ToList();
+            return (scope.SearchProvider?.Invoke(scope, _query, anchor) ?? TypeaheadSearch.FindResults(scope, _query, anchor, scope.SearchDescriptions)).ToList();
+        }
+
+        internal (int Index, int Total)? Position(Widget target)
+        {
+            if (!HasQuery || target != _manager.FocusedWidget) return null;
+            var results = Results(_scope);
+            int index = results.FindIndex(r => r.Candidate.Widget == target);
+            return index < 0 ? null : (index + 1, results.Count);
         }
 
         private bool Choose(Widget target)
         {
             if (target.Manager != _manager || target.Root != _owner || target.IsLocallyHidden()) return false;
             if (target.Expanded) target.ClearDescent();
-            return _manager.SetFocus(target, exact: true);
+            return _manager.Focus(target, FocusOptions.Search);
         }
 
         private static void ClearTreeDescent(Container scope)

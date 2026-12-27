@@ -213,6 +213,7 @@ namespace NodeUI
                     // These native-style widgets hide children through parent visibility rather than
                     // local predicates; respect that while still searching closed tree branches.
                     if (widget is Dropdown dropdown && !dropdown.IsOpen) continue;
+                    if (!root.SearchCollapsed && widget.ExpandedState == false) continue;
                     if (widget is TabControl tabs) next.AddRange(widget.Children.Where(w => tabs.IsChildVisible(w)));
                     else next.AddRange(widget.Children);
                 }

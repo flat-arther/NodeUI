@@ -578,8 +578,12 @@ namespace NodeUI
             return state;
         }
 
+        public (int Index, int Total)? SearchPosition => Manager?.TypeToFind.Position(this);
+
         public virtual string GetPositionString()
         {
+            if (SearchPosition is var result && result.HasValue)
+                return Host.T("position", new { index = result.Value.Index, total = result.Value.Total });
             for (var ancestor = Parent; ancestor != null; ancestor = ancestor.Parent)
             {
                 if (!(ancestor is ICellPositionProvider provider)) continue;

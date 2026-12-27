@@ -181,7 +181,7 @@ namespace NodeUI.Widgets
             info.Label = string.Join(", ", parts);
             info.Position = Host.T("grid_position", new
             {
-                row = RowIndex, rows = Table.RowCount, column = ColumnIndex + 1, columns = Table.Columns.Count,
+                row = SearchPosition?.Index ?? RowIndex, rows = SearchPosition?.Total ?? Table.RowCount, column = ColumnIndex + 1, columns = Table.Columns.Count,
             });
             return info;
         }

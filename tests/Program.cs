@@ -66,3 +66,13 @@ Press(Key.RightArrow);
 Check(detail.IsFocused, "submenu enters");
 Press(Key.Escape);
 Check(box.IsFocused && !box.Expanded, "submenu returns");
+
+void Type(string text) { ui.DispatchChar(new CharInputEvent { Text = text }); Flush(); }
+output.Clear();
+Type("m");
+Check(box.SearchPosition == (1,1) && output.Count == 1, "single search result is one of one");
+output.Clear();
+Type("u");
+Check(box.SearchPosition == (1,1) && output.Count == 1, "refining current match speaks again");
+Press(Key.Escape);
+Check(box.SearchPosition == null && box.GetVisiblePosition() == (1,2), "clear restores sibling counts");
