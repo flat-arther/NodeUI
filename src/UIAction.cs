@@ -5,7 +5,7 @@ namespace NodeUI
 {
     public enum ActionPhase { Started, Repeated, Released }
 
-    public sealed partial class InputEvent : EventPayload
+    public class InputEvent : EventPayload
     {
         public string ActionId { get; internal set; }
         public ActionPhase ActionPhase { get; internal set; }

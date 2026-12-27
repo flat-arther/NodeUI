@@ -8,8 +8,18 @@ void Check(bool value, string name)
 }
 
 var output = new List<string>();
-Host.Say = output.Add;
+Host.Default.Say = output.Add;
 var ui = new UIManager();
+var independent = new List<string>();
+using (var otherManager = new UIManager(new UIOptions { Say = independent.Add, Translate = (key, _) => "local " + key }))
+{
+    otherManager.Start();
+    var check = new Checkbox("independent") { Label = "Other", RawValue = true };
+    otherManager.Add(check);
+    otherManager.BeginTick(); otherManager.EndTick();
+    Check(check.GetState().Contains("local value.checked") && independent.Count > 0 && output.Count == 0,
+        "isolated manager services");
+}
 ui.Start();
 void Flush() { ui.BeginTick(); ui.EndTick(); }
 var pages = new TabControl("pages");
@@ -25,7 +35,7 @@ var list = new ListWidget("list") { ChildExpansion = ExpansionMode.Inline };
 var box = list.Add(new Checkbox("toggle") { Label = "Music", RawValue = true, Value = "75%" });
 ui.Add(list);
 Flush();
-Check(box.IsFocused && box.GetState().Contains(Host.T("value.checked")) && box.GetValue() == "75%", "independent checked state and value");
+Check(box.IsFocused && box.GetState().Contains(Host.Default.T("value.checked")) && box.GetValue() == "75%", "independent checked state and value");
 
 var owners = new List<string>();
 foreach (var scope in new InputScope[] { ui, list, box })
@@ -71,7 +81,7 @@ void Press(string id) {
 }
 var detail = box.AddChild(new Item("detail") { Label = "Bass" });
 Press("Branch.Expand");
-Check(box.Expanded && box.GetState().Contains(Host.T("value.expanded")) && !detail.IsHidden(), "inline checkbox");
+Check(box.Expanded && box.GetState().Contains(Host.Default.T("value.expanded")) && !detail.IsHidden(), "inline checkbox");
 Press("Toggle");
 Check(box.Expanded && box.IsChecked, "activation independent of expansion");
 Press("Next");
@@ -306,7 +316,7 @@ Check(editor.InsertText("a\u0301b") && editor.Buffer == "a\u0301", "grapheme lim
 editor.MaxLength = null;
 editor.SetText("");
 editor.InputMask = new TextMask("##-##");
-Host.ReadClipboard = () => "12-34";
+Host.Default.ReadClipboard = () => "12-34";
 Press("Paste");
 Check(editor.Buffer == "1234" && editor.FormattedText == "12-34" && editor.Commit(), "raw and formatted mask");
 editor.InputMask = null;
@@ -314,7 +324,7 @@ editor.SetText("");
 editor.AllowedCharacters = CharacterSet.Letters;
 editor.AdditionalCharacters = "-";
 editor.InvalidPaste = PastePolicy.Filter;
-Host.ReadClipboard = () => "ab-12c";
+Host.Default.ReadClipboard = () => "ab-12c";
 Press("Paste");
 Check(editor.Buffer == "ab-c", "filter invalid paste");
 editor.AllowedCharacters = null;
@@ -367,7 +377,7 @@ editor.SetText("");
 editor.UsePassword();
 output.Clear();
 string clipboard = "unchanged";
-Host.WriteClipboard = v => clipboard = v;
+Host.Default.WriteClipboard = v => clipboard = v;
 Type("secret");
 Press("SelectAll"); Press("Copy"); Press("Cut");
 Check(editor.Buffer == "secret" && !editor.CanUndo && clipboard == "unchanged" && editor.GetValue() == "*" &&
@@ -411,7 +421,7 @@ Check(editor.Buffer == "xbc", "overwrite at caret");
 editor.Overwrite = false;
 editor.SetText("");
 editor.Required = true;
-Check(!editor.Validate() && editor.GetAccessibilityState().ValidationError == Host.T("edit.required"), "required error reaches accessibility");
+Check(!editor.Validate() && editor.GetAccessibilityState().ValidationError == Host.Default.T("edit.required"), "required error reaches accessibility");
 editor.Whitespace = TextWhitespace.TrimOnCommit;
 editor.SetText("  abc  ");
 Check(editor.Commit() && editor.Text == "abc" && editor.Buffer == "abc", "trim on commit");

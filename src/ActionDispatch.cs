@@ -17,17 +17,24 @@ public abstract partial class InputScope
             throw new ArgumentException("An action needs an ID and handler.", nameof(action));
         RemoveAction(action.Id);
         actions.Add(action);
-        ActionRegistered(action);
+        ActionRegistered?.Invoke(action);
         return action;
     }
     public void RemoveAction(string id)
     {
-        if (actions.RemoveAll(a => a.Id == id) > 0) ActionRemoved(id);
+        if (actions.RemoveAll(a => a.Id == id) > 0) ActionRemoved?.Invoke(id);
     }
-    partial void ActionRegistered(UIAction action);
-    partial void ActionRemoved(string id);
-    partial void ClearPhysicalBindings();
-    protected void ClearBindings() { actions.Clear(); ClearPhysicalBindings(); }
+    public event Action<UIAction> ActionRegistered;
+    public event Action<string> ActionRemoved;
+    public event Action BindingsCleared;
+    protected void ClearBindings()
+    {
+        actions.Clear();
+        BindingsCleared?.Invoke();
+        ActionRegistered = null;
+        ActionRemoved = null;
+        BindingsCleared = null;
+    }
 
     internal bool CanRun(UIAction action, InputEvent input) =>
         !Destroyed && action.Accepts(input.ActionPhase) && (action.AllowDisabled || IsEnabled()) &&
@@ -54,10 +61,9 @@ public abstract partial class InputScope
 
 public sealed partial class UIManager
 {
-    partial void StartAdapter();
-    partial void StopAdapter();
-    partial void ResetAdapter();
-    partial void AdapterFocusChanged(List<Widget> path);
+    public event Action Stopping, InputReset;
+    public event Action<IReadOnlyList<Widget>> FocusPathChanged;
+    public bool HasSearchQuery => TypeToFind.HasQuery;
 
     private static bool IsGlobal(string id) => id is "UI.ReadPath" or "Search.Clear" or "Search.Backspace";
 
