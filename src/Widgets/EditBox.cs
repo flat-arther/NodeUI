@@ -11,8 +11,11 @@ namespace NodeUI.Widgets
         LettersOnly,
         NumbersOnly,
         AlphanumericOnly,
-        /// <summary>Digits plus space, '+' and '-', e.g. for signed or relative numbers.</summary>
+        /// <summary>Digits plus a leading '+' and '-', e.g. for signed or relative numbers.</summary>
         NumericSymbols,
+        LettersAndSpaces, AlphanumericAndSpaces, AlphanumericAndSymbols,
+        Integer, Decimal, Hexadecimal, Binary, Email, Url, Phone, Custom,
+        Text = Normal, Letters = LettersOnly, Digits = NumbersOnly, Alphanumeric = AlphanumericOnly,
     }
 
     /// <summary>
@@ -379,33 +382,13 @@ namespace NodeUI.Widgets
             return ReplaceSelection(text, ChangeKind.Separate, accepted => Say(Mask(SpeakableChar(accepted))));
         }
 
-        private bool ReplaceSelection(string text, ChangeKind kind, Action<string> announce)
+        private bool ReplaceSelection(string text, ChangeKind kind, Action<string> announce, bool paste = false)
         {
             if (_readOnly || !IsEnabled()) return false;
-            text = Normalize(text);
-            if (!_multiline) text = text.Replace("\n", "");
-            if (Mode != EditMode.Normal)
-            {
-                for (int i = 0; i < text.Length; i += char.IsSurrogatePair(text, i) ? 2 : 1)
-                    if (!CharAllowed(Mode, text, i)) return false;
-            }
-            if (text.Length == 0) return false;
-
             var (start, end) = SelectionRange() ?? (_cursor, _cursor);
-            if (MaxCharacters is int max)
-            {
-                int room = max - (_buffer.Length - (end - start));
-                if (room <= 0)
-                    return false;
-                if (room < text.Length)
-                {
-                    int accepted = new EditTextLayout(text, 0).Floor(room);
-                    if (accepted == 0) return false;
-                    text = text.Substring(0, accepted);
-                }
-            }
+            if (!PrepareInsertion(ref text, start, end, paste)) return false;
             var proposed = _buffer.Substring(0, start) + text + _buffer.Substring(end);
-            if (Validator != null && !Validator(proposed)) return false;
+            if (!AcceptEdit(proposed)) return false;
             ApplyEdit(proposed, start + text.Length, kind, text, announce);
             return true;
         }
@@ -629,7 +612,7 @@ namespace NodeUI.Widgets
         }
 
         private void Paste() => ReplaceSelection(Host.ReadClipboard(), ChangeKind.Separate,
-            accepted => Say(FormatSpan("edit.pasted", accepted)));
+            accepted => Say(FormatSpan("edit.pasted", accepted)), paste: true);
 
         // Bindings. Most apply only while editing and otherwise bubble.
 
