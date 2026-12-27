@@ -37,7 +37,6 @@ namespace NodeUI.Widgets
         }
 
         public override Widget GetEntryChild(int direction) => GetDefaultChild();
-
     }
 
     /// <summary>

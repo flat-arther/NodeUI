@@ -10,7 +10,19 @@ public enum ExpansionMode { Inherit, None, Inline, Submenu }
 public partial class Widget : IExpandable
 {
         private EventSource<WidgetEvent> _expanded, _collapsed;
-        public ExpansionMode ExpansionMode { get; set; }
+        private ExpansionMode _mode;
+        public ExpansionMode ExpansionMode
+        {
+            get => _mode;
+            set
+            {
+                if (_mode == value) return;
+                _mode = value;
+                if (value == ExpansionMode.None) Expanded = false;
+                else if (Children.Count > 0) BindBranch();
+                Refresh();
+            }
+        }
         public ExpansionMode ChildExpansion { get; set; } = ExpansionMode.Inherit;
         public ExpansionMode EffectiveExpansion
         {

@@ -651,7 +651,7 @@ namespace NodeUI
                 var text = info.Get(element);
                 if (!string.IsNullOrEmpty(text)) parts.Add(text);
             }
-            return string.Join(", ", parts);
+            return string.Join("\n", parts);
         }
 
         public string Describe() => BuildSpeech();
@@ -670,7 +670,7 @@ namespace NodeUI
         {
             if (string.IsNullOrEmpty(second)) return first ?? "";
             if (string.IsNullOrEmpty(first)) return second;
-            return first + ", " + second;
+            return first + "\n" + second;
         }
 
         public override string ToString() => $"{GetType().Name}({Id})";

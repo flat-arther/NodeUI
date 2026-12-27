@@ -181,7 +181,7 @@ namespace NodeUI.Widgets
             if (force || !Equals(Table.LastSpokenRowKey, RowKey)) AddUnique(parts, Table.RowLabelGetter(Row));
             if (force || Table.LastSpokenColumnKey != Column.Key) AddUnique(parts, Column.Header.Get());
             AddUnique(parts, GetLabel());
-            info.Label = string.Join(", ", parts);
+            info.Label = string.Join("\n", parts);
             info.Position = Host.T("grid_position", ("row", SearchPosition?.Index ?? RowIndex), ("rows", SearchPosition?.Total ?? Table.RowCount), ("column", ColumnIndex + 1), ("columns", Table.Columns.Count));
             return info;
         }

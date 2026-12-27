@@ -625,7 +625,7 @@ namespace NodeUI
         public bool Focus(Widget widget, FocusOptions options = default)
         {
             if (widget == null || widget.Manager != this || widget.Root != GetTop()) return false;
-            if (FocusedWidget == widget && options.Exact)
+            if (FocusedWidget == widget && options.Exact && Visible(widget))
                 return options.Announcement != AnnouncementMode.Always || Refocus();
             var previous = FocusedWidget;
             if (!SetFocus(widget, options.Announcement != AnnouncementMode.Never, exact: options.Exact, origin: options.Origin)) return false;
