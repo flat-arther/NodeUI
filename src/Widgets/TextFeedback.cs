@@ -41,7 +41,7 @@ public partial class EditBox
             DismissSuggestions();
             sensitive = value;
             Revealed = false;
-            if (value) { previousLimit = HistoryLimit; HistoryLimit = 0; }
+            if (value) { previousLimit = HistoryLimit; HistoryLimit = 0; search = ""; Suggestions?.History.Clear(); }
             else HistoryLimit = previousLimit;
             ClearHistory();
         }

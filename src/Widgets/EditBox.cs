@@ -64,6 +64,7 @@ namespace NodeUI.Widgets
                 DismissSuggestions();
                 StopValidation();
                 search = "";
+                ReleaseEditHandlers();
                 document.Clear();
                 _composition = "";
                 Conceal();
@@ -258,7 +259,6 @@ namespace NodeUI.Widgets
 
         public bool Commit()
         {
-            if (IsValidating) StopValidation();
             if (!NotifyEdit("Commit", true, Committing)) return false;
             return ValidateText(Whitespace == TextWhitespace.TrimOnCommit ? Buffer.Trim() : Buffer, true);
         }

@@ -1,3 +1,4 @@
+#nullable enable annotations
 #nullable disable warnings
 using System;
 using System.Collections.Generic;
@@ -33,6 +34,16 @@ public partial class EditBox
         Pasting, Pasted, Copying, Copied, Cutting, Cut, Undoing, Undone, Redoing, Redone,
         Validating, Validated, ValidationFailed;
 
+    private void ReleaseEditHandlers()
+    {
+        TextChanging = TextChanged = null;
+        InputRejected = LimitReached = null;
+        EditingStarting = EditingStarted = Committing = Committed = Cancelling = Cancelled =
+            CaretMoving = CaretMoved = SelectionChanging = SelectionChanged = Pasting = Pasted =
+            Copying = Copied = Cutting = Cut = Undoing = Undone = Redoing = Redone =
+            Validating = Validated = ValidationFailed = null;
+    }
+
     private bool NotifyEdit(string name, bool before, EventHandler<OperationEvent> handler, object detail = null)
     {
         var e = new OperationEvent(this, name, detail, before, ActionOrigin.Programmatic);
@@ -41,7 +52,7 @@ public partial class EditBox
     }
 
     public List<Func<string, ValidationResult>> Validators { get; } = new();
-    public Func<string,CancellationToken,Task<ValidationResult>> AsyncValidator { get; set; }
+    public Func<string,CancellationToken,Task<ValidationResult>>? AsyncValidator { get; set; }
     public bool ValidateWhileTyping { get; set; }
     public bool ValidateOnFocusLeave { get; set; }
     public bool AnnounceValidation { get; set; } = true;
@@ -88,8 +99,10 @@ public partial class EditBox
     private bool ValidateText(string text, bool commit)
     {
         StopValidation();
-        if (!NotifyEdit("Validate", true, Validating)) return false;
+        var snapshot = Buffer;
+        if (!NotifyEdit("Validate", true, Validating) || Buffer != snapshot) return false;
         var result = CheckText(text);
+        if (Destroyed || Buffer != snapshot) return false;
         if (!result.Valid || AsyncValidator == null) return FinishValidation(text, result, commit);
         var manager = Manager;
         if (manager == null) throw new InvalidOperationException("Async validation requires a mounted editor.");
