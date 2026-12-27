@@ -580,3 +580,45 @@ Press("ExtendDown");
 Check(selectionTree.Selection.Snapshot().Length == 2 && !selectionTree.Selection.Contains("disabled"),"tree range skips disabled rows");
 ui.Remove("selectionTree");
 ui.Dispose();
+
+using (var stress = new UIManager(new UIOptions()))
+{
+    stress.Start();
+    var rows = new ListWidget("stress");
+    for (int i = 0; i < 20; ++i) rows.Add(new Button("row" + i));
+    stress.Add(rows);
+    var random = new Random(8241);
+    for (int i = 0; i < 1000; ++i)
+    {
+        var child = rows.Children[random.Next(rows.Children.Count)];
+        switch (random.Next(5))
+        {
+            case 0: child.Hidden = !child.IsLocallyHidden(); break;
+            case 1: rows.ReorderChild(child, random.Next(rows.Children.Count)); break;
+            case 2:
+                rows.RemoveChild(child, destroy: true);
+                rows.Add(new Button("new" + i));
+                break;
+            case 3: stress.Dispatch(UIActions.Next); break;
+            case 4: stress.Dispatch(UIActions.Previous); break;
+        }
+        stress.Refresh();
+        stress.BeginTick(); stress.EndTick();
+        var errors = stress.Diagnostics.Validate();
+        if (errors.Count > 0) throw new Exception($"Mutation {i}: {string.Join(", ", errors)}");
+    }
+    Check(stress.Diagnostics.GetTree().Count == 21 && stress.Diagnostics.GetFocusPath().Count > 0,
+        "1000 deterministic mutation and focus transitions");
+    Check(stress.Diagnostics.GetAvailableActions().Contains(UIActions.Next), "action diagnostics");
+
+    var big = new ListWidget("big");
+    big.Pagination = new(pageSize: 25);
+    int created = 0;
+    var watch = System.Diagnostics.Stopwatch.StartNew();
+    big.SetPageSource(1_000_000, i => { created++; return new Button("record" + i); });
+    stress.Add(big);
+    for (int i = 0; i < 100; i++) big.GoToIndex(random.Next(1_000_000));
+    Check(created <= 2525 && big.Children.Count <= 25 && stress.Diagnostics.Validate().Count == 0,
+        "million-row random access materializes at most one page per jump");
+    Console.WriteLine($"100 page jumps: {watch.ElapsedMilliseconds} ms, {created} rows created");
+}
