@@ -17,7 +17,7 @@ namespace NodeUI
         private bool _speechSilenced;
 
         // A press can pass through several scopes; stop only once, before its first bound action.
-        internal void SilenceBeforeAction()
+        public void SilenceBeforeAction()
         {
             if (_speechSilenced || Phase != InputPhase.Press || IsRepeat) return;
             _speechSilenced = true;

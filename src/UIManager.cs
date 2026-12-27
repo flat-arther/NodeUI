@@ -983,6 +983,23 @@ namespace NodeUI
             return false;
         }
 
+        public bool ProcessKey(Key key, InputPhase phase = InputPhase.Press, bool shift = false,
+            bool ctrl = false, bool alt = false, bool gui = false, bool repeat = false)
+        {
+            var input = new InputEvent { Key = key, Phase = phase, Shift = shift, Ctrl = ctrl, Alt = alt, Gui = gui, IsRepeat = repeat };
+            Dispatch(input);
+            return input.Prevented;
+        }
+
+        public bool ProcessText(string text)
+        {
+            var input = new CharInputEvent { Text = text };
+            DispatchChar(input);
+            return input.Prevented;
+        }
+
+        public bool Compose(string text) => ImeTargetForFocus()?.Invoke(text) == true;
+
         public void Dispatch(InputEvent e)
         {
             ValidateInputFocus();

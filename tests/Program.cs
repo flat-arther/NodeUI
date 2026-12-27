@@ -89,3 +89,13 @@ var a = list.Add(new RadioButton("a", group));
 var b = list.Add(new RadioButton("b", group));
 a.Activate(); b.Activate();
 Check(!group.Contains("a") && group.Contains("b"), "radio exclusivity");
+
+ui.Focus(box);
+Check(InputHelp.Collect(ui).Any(h => h.Bindings.Any(k => k.Key == Key.Space)), "shortcut discovery");
+int silenced = 0;
+Host.Silence = () => silenced++;
+ui.ProcessKey(Key.Space);
+ui.ProcessKey(Key.Space, repeat: true);
+ui.ProcessKey(Key.Space, InputPhase.Release);
+Check(silenced == 1, "one silence per bound press");
+Flush();
