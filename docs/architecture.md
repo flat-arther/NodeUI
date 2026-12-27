@@ -16,8 +16,9 @@ identity. SyncChildren validates its input keys, updates retained instances and 
 children. Batch groups mutations for focus repair. It does not roll back host side effects.
 
 Use a Panel for Tab traversal, a ListWidget for sequential navigation, a Tree for structural
-navigation, and a Menu for local submenus. Item is a generic entry. Set ExpansionMode to override
-ChildExpansion. Right expands inline and a second Right enters. Submenus enter on the first Right.
+navigation. Expandable ListWidget entries open local submenus by default. Set
+`ChildExpansion = ExpansionMode.Inline` for an inline list, or override `ExpansionMode` on
+one item. HorizontalList and Tree default to inline expansion. Right expands inline and a second Right enters. Submenus enter on the first Right.
 Left returns, and Escape closes a submenu. Space toggles a checkbox independently. Sliders and
 editors retain their own arrow bindings. Use ChildrenProvider for synchronous lazy children.
 VirtualList materializes one page. Default typeahead covers mounted items. Provide external
