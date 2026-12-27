@@ -76,3 +76,16 @@ Type("u");
 Check(box.SearchPosition == (1,1) && output.Count == 1, "refining current match speaks again");
 Press(Key.Escape);
 Check(box.SearchPosition == null && box.GetVisiblePosition() == (1,2), "clear restores sibling counts");
+
+var virtualList = new VirtualList("v", 100000, i => new Button("v" + i), 12);
+ui.Add(virtualList);
+var token = virtualList.Children[0].MountLifetime();
+virtualList.NavigateToLast();
+Flush();
+Check(virtualList.Children.Count <= 12 && ui.FocusedWidget.Id == "v99999" && token.IsCancellationRequested, "virtual last page and detach token");
+ui.Remove("v");
+var group = new Selection<string>();
+var a = list.Add(new RadioButton("a", group));
+var b = list.Add(new RadioButton("b", group));
+a.Activate(); b.Activate();
+Check(!group.Contains("a") && group.Contains("b"), "radio exclusivity");
