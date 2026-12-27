@@ -51,6 +51,7 @@ internal static class English
         ["edit.required"] = "Required field",
         ["edit.short"] = "More text required",
         ["edit.number"] = "Enter a valid number within the allowed range",
+        ["action.indent"] = "Insert indentation",
         ["action.newline"] = "Insert newline",
         ["position"] = "{index} of {total}",
         ["role.button"] = "button",

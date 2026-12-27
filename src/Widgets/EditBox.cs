@@ -63,6 +63,7 @@ namespace NodeUI.Widgets
             {
                 DismissSuggestions();
                 StopValidation();
+                search = "";
                 document.Clear();
                 _composition = "";
                 Conceal();
@@ -418,6 +419,8 @@ namespace NodeUI.Widgets
         {
             if (_readOnly || !IsEnabled()) return false;
             var (start, end) = SelectionRange() ?? (_cursor, _cursor);
+            if (Overwrite && kind == ChangeKind.Typing && start == end && end < Buffer.Length && Buffer[end] != '\n')
+                end = Layout.Next(end);
             if (!PrepareInsertion(ref text, start, end, paste)) return false;
             var proposed = _buffer.Substring(0, start) + text + _buffer.Substring(end);
             return ApplyEdit(proposed, start + text.Length, kind, text, announce, start, end, paste ? "Paste" : kind.ToString());
@@ -542,7 +545,9 @@ namespace NodeUI.Widgets
         private EditTextLayout LayoutFor(string text)
         {
             int width = _readOnly ? Host.ReviewLength() : 0;
-            return document.Layout(text, width, ResetMovement);
+            var layout = document.Layout(text, width, ResetMovement);
+            layout.WordBoundary = WordBoundary;
+            return layout;
         }
 
         private void ResetMovement() => (_lineHint, _preferredColumn) = (null, null);
@@ -726,7 +731,11 @@ namespace NodeUI.Widgets
                 },
             });
 
-            BindEdit("Newline", Key.Enter, true, false, "action.newline", () => InsertText("\n"), write: true, repeat: false, multiline: true);
+            Bind(new InputBinding { Id = "Indent", Key = Key.Tab, Description = "action.indent",
+                Group = InputBindingGroups.Editing, Available = () => TabText != null && Multiline && !ReadOnly,
+                When = _ => _active && TabText != null && Multiline && !ReadOnly,
+                Action = e => { e.Prevent(); InsertText(TabText); } });
+            BindEdit("Newline", Key.Enter, true, false, "action.newline", InsertNewline, write: true, repeat: false, multiline: true);
             BindEdit("DeleteBack", Key.Backspace, false, false, "action.delete_back",
                 () => Delete(Layout.Previous(_cursor), _cursor, ChangeKind.Backspace), write: true);
             BindEdit("DeleteWordBack", Key.Backspace, false, true, "action.delete_word_back",
