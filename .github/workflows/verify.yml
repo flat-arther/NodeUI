@@ -18,6 +18,7 @@ jobs:
       - run: dotnet run --project tests -c Release -p:TestStandard=true
       - run: dotnet pack src -c Release -o artifacts
       - run: dotnet run --project examples/ConsoleHost -- --check
+      - run: dotnet run --project examples/SdlDemo -c Release -- --check
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |

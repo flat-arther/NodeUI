@@ -33,6 +33,36 @@ Call the manager on one thread. A turn runs pending callbacks and coalesces anno
 Use the host event loop or pump turns after input and external notifications. No timer is required to detect changes.
 See [architecture](docs/architecture.md) for ownership and verification.
 
+## SDL3 demo
+
+Run the keyboard-driven trail planner from this checkout with a .NET 10 or newer SDK.
+
+```sh
+dotnet pack src -c Release -o artifacts
+dotnet run --project examples/SdlDemo -c Release
+```
+
+Press **Enter** on the trail name, type **Ce**, then press **Ctrl+Space**.
+Use Down and Enter to accept Cedar Falls, then Enter again to commit.
+Tab to walking pace, press Enter, type **b** and press Enter to choose Brisk.
+Tab to distance and adjust with Left or Right. Tab to the lunch stop and
+press Space to toggle it. Tab again and press Enter to save a summary for
+this session. A blank name demonstrates a cancellable activation.
+
+Shift+Tab moves back. Escape cancels editing or closes a popup. Page Up and
+Page Down recall committed names and restore the draft while editing.
+F1 sends context help to the console, F2 reads the focus path and F10 exits.
+On Windows, F3 toggles optional system speech. The demo starts silently.
+Announcements also appear in the window and on standard output.
+
+The demo consumes the local NodeUI package. NuGet downloads the SDL3 bindings,
+native libraries, SkiaSharp and speech dependency separately. See
+[Program.cs](examples/SdlDemo/Program.cs) for the SDL event loop,
+[Planner.cs](examples/SdlDemo/Planner.cs) for widget construction and key
+mapping and [View.cs](examples/SdlDemo/View.cs) for drawing the SDL texture.
+Append `-- --check` to the run command to exercise the host with a hidden
+window, SDL's dummy video driver and direct calls to the input adapter.
+
 ## Consumption
 
 NodeUI is MIT licensed. [Release and migration notes](docs/releases.md) describe
