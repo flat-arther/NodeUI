@@ -21,6 +21,8 @@ ui.BeginTick();
 ui.EndTick();
 ```
 
+Lists, trees, grids and tables support optional [pagination](docs/architecture.md#pagination). Lists and trees can load one page at a time.
+
 Call the manager on one thread. A turn runs pending callbacks and coalesces announcements.
 Use the host event loop or pump turns after input and external notifications. No timer is required to detect changes.
 See [architecture](docs/architecture.md) for ownership and verification.

@@ -21,8 +21,6 @@ navigation. Expandable ListWidget entries open local submenus by default. Set
 one item. HorizontalList and Tree default to inline expansion. Right expands inline and a second Right enters. Submenus enter on the first Right.
 Left returns, and Escape closes a submenu. Space toggles a checkbox independently. Sliders and
 editors retain their own arrow bindings. Use ChildrenProvider for synchronous lazy children.
-VirtualList materializes one page. Default typeahead covers mounted items. Provide external
-search and GoTo for an unmaterialized data set. Grids and tables have specialized providers.
 
 BeforeAction and AfterAction observe operations on the target and ancestors. PreviewAction runs
 from root to parent. Cancel prevents an intentional operation. StopPropagation ends routing.
@@ -44,3 +42,60 @@ to cancel asynchronous work on detach. Marshal completion to the owning thread a
 before applying results. Use Busy and per-action availability while waiting. External transactions
 remain host-owned. Generic widget code uses explicit delegates and named localization arguments.
 The inherited source has nullable warning regions. New APIs use nullable annotations.
+
+## Pagination
+
+Lists (including horizontal lists), trees, individual Item branches, grids and data tables
+share CollectionContainer. They start in PaginationMode.None with continuous navigation.
+Enable paging on the collection that owns the rows.
+
+```csharp
+var results = new ListWidget("results") {
+    Pagination = new PaginationOptions(PaginationMode.Automatic, pageSize: 25),
+    PageSize = 10
+};
+results.PageChanging += (_, e) => {
+    if (e.Source == results && editing) e.Cancel();
+};
+results.PageChanged += (_, e) => {
+    if (e.Detail is PageChange change) ShowPage(change.Page);
+};
+```
+
+PageSize on Container is the keyboard stride for Page Up and Page Down. Pagination.PageSize
+is the number of rows per page. Automatic allows ordinary navigation across boundaries.
+Manual keeps directional navigation within the current page. WrapAround still applies to
+lists. Bind NextPage, PreviousPage, FirstPage, LastPage or GoToPage to host actions for
+explicit changes. Page numbers start at one. CurrentPage and PageCount are zero when
+empty or paging is off. TotalItems counts rows. GoToIndex uses a zero-based row index.
+Explicit page changes land on the first accessible row, keeping the column where possible.
+Invalid and redundant page requests return false. Set announcePage to false to suppress
+page announcements. Search positions always refer to the matches.
+
+In-memory paging retains widgets and focus keys. Typeahead and direct focus can reach
+other pages even in manual mode. Trees count expanded inline rows in traversal order.
+A manually paged branch contributes its current window to the containing tree. Grids
+count physical row slots. The data table header sits outside the data pages.
+
+### Loading a page at a time
+
+Configure Pagination first. Lists, trees and Item branches support SetPageSource.
+The source supplies one navigable widget per top-level index. Use stable IDs and keep
+persistent state in the model because leaving a page destroys its widgets.
+
+```csharp
+results.SetPageSource(records.Count, i => new Button(records[i].Id) { Label = records[i].Name });
+results.SearchIndices = query => index.FindMatchingIndices(query);
+```
+
+SearchIndices accepts the folded query and returns ordered zero-based indices across the
+data set. Without it, typeahead searches mounted widgets. For deferred loading, pass an
+Action<PageRequest> to SetPageSource. Fetch Start and Count, then call Complete(rows) or
+Cancel() on the owning UI thread. A successful navigation request can still be pending.
+Use IsPageLoading for progress and PageChanged for completion. Superseded or detached
+requests return false on completion. ClearPageSource removes the managed rows and allows
+pagination to be reconfigured. Grids and tables use their existing in-memory data APIs.
+
+The checks cover cancellation, uneven and empty pages, keyboard stride, cross-page search,
+branch collapse, column preservation, stale loads and a 100,000-row source on both managed
+targets and the native executable.
