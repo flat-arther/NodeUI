@@ -1,4 +1,4 @@
-#nullable disable warnings
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,27 +17,27 @@ namespace NodeUI
     {
         private sealed class Completion
         {
-            public Widget Widget;
-            public Widget Root;
-            public UIManager Manager;
+            public Widget? Widget;
+            public Widget? Root;
+            public UIManager? Manager;
             public int MountRevision;
             public int Generation;
             public int Tick;
-            public Action Callback;
+            public Action Callback = default!;
         }
 
         private sealed class FocusAnnouncement
         {
             public int Revision;
-            public Widget Root;
-            public string Key;
+            public Widget? Root;
+            public string? Key;
             public int Divergence;
             public int Tick;
         }
 
         private sealed class PendingFocusRequest
         {
-            public Widget Widget;
+            public Widget? Widget;
             public bool Announce;
             public int Direction;
             public bool Exact;
@@ -46,9 +46,9 @@ namespace NodeUI
         /// <summary>Remembered focus inside a root, for <see cref="RestoreFocus"/>.</summary>
         public sealed class FocusCapture
         {
-            internal Widget Root;
-            internal List<(string Key, int Index)> Chain;
-            public string Key { get; internal set; }
+            internal Widget Root = default!;
+            internal List<(string Key, int Index)> Chain = default!;
+            public string Key { get; internal set; } = default!;
         }
 
         private const int MaxPasses = 32;
@@ -58,13 +58,13 @@ namespace NodeUI
         private List<Widget> _currentPath = new List<Widget>();
         private List<Change> _changes = new List<Change>();
         private List<Completion> _completions = new List<Completion>();
-        private FocusAnnouncement _focusAnnouncement;
-        private PendingFocusRequest _pendingFocus;
-        private Widget _topRoot;
+        private FocusAnnouncement? _focusAnnouncement;
+        private PendingFocusRequest? _pendingFocus;
+        private Widget? _topRoot;
         private int _nextQueueOrder;
         private int _batchDepth;
         private bool? _batchAnnounce;
-        private List<Widget> _batchInitialPath;
+        private List<Widget>? _batchInitialPath;
         private bool _pendingAnnouncement;
         private bool _finishingBatch;
         private bool _flushing;
@@ -72,19 +72,19 @@ namespace NodeUI
         private int _focusRevision;
         private int _completionTick;
         private int _completionGeneration;
-        private IDisposable _charSubscription;
+        private IDisposable? _charSubscription;
 
-        private EventSource<ChangesEvent> _queueChanged, _changed;
-        private EventSource<FocusChangedEvent> _focusChanged;
-        private EventSource<WidgetEvent> _started, _stopped, _destroyedEvent;
+        private EventSource<ChangesEvent>? _queueChanged, _changed;
+        private EventSource<FocusChangedEvent>? _focusChanged;
+        private EventSource<WidgetEvent>? _started, _stopped, _destroyedEvent;
 
         public Verbosity Verbosity { get; set; } = Verbosity.Standard;
-        public Func<AccessibleNode,string> ContextHint { get; set; }
+        public Func<AccessibleNode,string>? ContextHint { get; set; }
         public UIOptions Options { get; }
-        public static UIManager Instance { get; private set; }
+        public static UIManager? Instance { get; private set; }
 
         public Action<string> Output { get; set; }
-        public event Action<string> Announced;
+        public event Action<string>? Announced;
         public void Announce(string text)
         {
             if (string.IsNullOrEmpty(text)) return;
@@ -112,10 +112,10 @@ namespace NodeUI
         public bool Running { get; private set; }
         public SpeechSettings Speech { get; } = new SpeechSettings();
         internal TypeToFind TypeToFind { get; }
-        public IDisposable Attachment { get; private set; }
+        public IDisposable? Attachment { get; private set; }
 
         /// <summary>While set, focus captures prefer this key; used so a control that rebuilds its own screen keeps focus.</summary>
-        public string FocusRestoreKeyOverride { get; set; }
+        public string? FocusRestoreKeyOverride { get; set; }
 
         public EventSource<ChangesEvent> OnQueueChanged => Source(ref _queueChanged, "QueueChanged");
         public EventSource<ChangesEvent> OnChanged => Source(ref _changed, "Changed");
@@ -132,15 +132,15 @@ namespace NodeUI
 
         public IReadOnlyDictionary<string, Widget> WidgetsById => _widgetsById;
         public IReadOnlyList<Widget> CurrentPath => _currentPath;
-        public Widget FocusedWidget => _currentPath.Count > 0 ? _currentPath[_currentPath.Count - 1] : null;
-        public Widget ActiveRoot => _currentPath.Count > 0 ? _currentPath[0] : null;
+        public Widget? FocusedWidget => _currentPath.Count > 0 ? _currentPath[_currentPath.Count - 1] : null;
+        public Widget? ActiveRoot => _currentPath.Count > 0 ? _currentPath[0] : null;
         public List<Widget> GetQueue() => new List<Widget>(_queue);
         public bool IsEmpty => _queue.Count == 0;
 
-        public Widget Get(string id) => id != null && _widgetsById.TryGetValue(id, out var widget) ? widget : null;
+        public Widget? Get(string id) => id != null && _widgetsById.TryGetValue(id, out var widget) ? widget : null;
 
         /// <summary>Highest root that can receive focus.</summary>
-        public Widget GetTop()
+        public Widget? GetTop()
         {
             foreach (var root in _queue)
                 if (FocusTarget(root, 0) != null) return root;
@@ -196,10 +196,10 @@ namespace NodeUI
             foreach (var node in nodes) node.Unmounting = false;
         }
 
-        private bool Visible(Widget widget) => widget != null && widget.Manager == this && !widget.IsHidden();
+        private bool Visible(Widget? widget) => widget != null && widget.Manager == this && !widget.IsHidden();
 
         /// <summary>The widget focus lands on when moving to <paramref name="widget"/>: its deepest default descendant.</summary>
-        public Widget FocusTarget(Widget widget, int direction)
+        public Widget? FocusTarget(Widget widget, int direction)
         {
             if (!Visible(widget)) return null;
             var child = direction != 0 ? widget.GetEntryChild(direction) : widget.GetDefaultChild();
@@ -256,7 +256,7 @@ namespace NodeUI
                 Flush();
                 _finishingBatch = false;
                 if (_pendingAnnouncement && _batchAnnounce != false && PathValid(_currentPath))
-                    QueueAnnouncement(SpokenDivergence(_batchInitialPath, _currentPath));
+                    QueueAnnouncement(SpokenDivergence(_batchInitialPath!, _currentPath));
             }
             finally
             {
@@ -348,7 +348,7 @@ namespace NodeUI
         /// Mounts a root. Focus moves to it when it becomes the top root; pass <paramref name="focusKey"/> or
         /// <paramref name="focusTarget"/> to land on a specific descendant, or focus: false to leave focus alone.
         /// </summary>
-        public Widget Add(Widget root, bool focus = true, bool announce = true, string focusKey = null, Widget focusTarget = null)
+        public Widget Add(Widget root, bool focus = true, bool announce = true, string? focusKey = null, Widget? focusTarget = null)
         {
             CheckAlive();
             var existing = Get(root.Id);
@@ -386,7 +386,7 @@ namespace NodeUI
             return root;
         }
 
-        public Widget Remove(string id, bool destroy = false, bool announce = true)
+        public Widget? Remove(string id, bool destroy = false, bool announce = true)
         {
             var root = _queue.Find(w => w.Id == id);
             if (root == null) return null;
@@ -414,7 +414,7 @@ namespace NodeUI
             Batch(() =>
             {
                 InputReset?.Invoke();
-                SetFocus((Widget)null, false);
+                SetFocus((Widget?)null, false);
                 foreach (var root in GetQueue()) Remove(root.Id, destroy, false);
                 _topRoot = null;
             }, false);
@@ -437,14 +437,14 @@ namespace NodeUI
             Services.SetImeTarget(Running ? ImeTargetForFocus() : null);
         }
 
-        internal Func<string, bool> ImeTargetForFocus()
+        internal Func<string, bool>? ImeTargetForFocus()
         {
             for (int i = _currentPath.Count - 1; i >= 0; i--)
             {
                 var widget = _currentPath[i];
                 if (widget is ITextInputBlocker) return null;
                 if (widget is Widgets.EditBox editor && editor.IsEditing)
-                    return editor.CanCompose ? editor.UpdateComposition : (Func<string, bool>)null;
+                    return editor.CanCompose ? editor.UpdateComposition : (Func<string, bool>?)null;
                 if (widget is Widgets.Container scope && TypeToFind.CanSearch(scope))
                     return scope.UpdateSearchComposition;
                 if (widget.TrapInput && widget is ICharInputHandler) break;
@@ -489,7 +489,7 @@ namespace NodeUI
 
         // Focus.
 
-        private List<Widget> BuildFocusPath(Widget widget, int direction, bool exact)
+        private List<Widget>? BuildFocusPath(Widget widget, int direction, bool exact)
         {
             if (widget.Manager != this || widget.Root != GetTop()) return null;
             var ancestors = new List<Widget>();
@@ -619,7 +619,7 @@ namespace NodeUI
             return previous != FocusedWidget || options.Announcement != AnnouncementMode.Always || Refocus();
         }
 
-        public bool SetFocus(Widget widget, bool announce = true, int direction = 0, bool exact = false,
+        public bool SetFocus(Widget? widget, bool announce = true, int direction = 0, bool exact = false,
             ActionOrigin origin = ActionOrigin.Programmatic)
         {
             // Only an intentional transition can be vetoed. A disappearing root or hidden
@@ -648,7 +648,7 @@ namespace NodeUI
             do
             {
                 _pendingFocus = null;
-                List<Widgets.PageChange> pages = null;
+                List<Widgets.PageChange>? pages = null;
                 int revision = _focusRevision;
                 foreach (var node in path)
                 {
@@ -695,15 +695,15 @@ namespace NodeUI
             SetFocus(top, announce);
         }
 
-        public Widget FindByFocusKey(Widget root, string key) => root?.Find(node => node.EffectiveFocusKey == key);
+        public Widget? FindByFocusKey(Widget root, string? key) => root?.Find(node => node.EffectiveFocusKey == key);
 
-        public FocusCapture CaptureFocus(Widget root)
+        public FocusCapture? CaptureFocus(Widget root)
         {
             var focused = FocusedWidget;
-            if (root == null || !root.Contains(focused)) return null;
+            if (root == null || focused == null || !root.Contains(focused)) return null;
             var chain = new List<(string, int)>();
-            string key = null;
-            for (var node = focused; node != root; node = node.Parent)
+            string? key = null;
+            for (var node = focused; node != null && node != root; node = node.Parent)
             {
                 if (key == null && node.FocusKey != null) key = node.FocusKey;
                 chain.Insert(0, (node.EffectiveFocusKey, node.IndexInParent));
@@ -728,7 +728,7 @@ namespace NodeUI
             }
             var target = FindByFocusKey(root, capture.Key);
             bool matched = target != null;
-            if (!matched)
+            if (target == null)
             {
                 target = root;
                 foreach (var (_, index) in capture.Chain)
@@ -751,7 +751,7 @@ namespace NodeUI
                 && announcement.Key == target.EffectiveFocusKey;
             bool restored = SetFocus(target, announce ?? !matched);
             if (Services.Tracing) Services.Trace($"[focus] Restore {root.Id}, matched={matched}, target={target.Id}, restored={restored}");
-            if (restored && preserve && FocusedWidget == target)
+            if (announcement != null && restored && preserve && FocusedWidget == target)
             {
                 announcement.Revision = _focusRevision;
                 // Equivalent refreshes keep the original deadline. Moving it forward every frame
@@ -769,6 +769,7 @@ namespace NodeUI
             while (target != root)
             {
                 var parent = target.Parent;
+                if (parent == null) return false;
                 parent.LastFocusedChild = target;
                 parent.LastFocusedKey = target.EffectiveFocusKey;
                 if (parent is IExpandable expandable && !expandable.Expanded) expandable.SetExpanded(true, silent: true);
@@ -780,7 +781,7 @@ namespace NodeUI
 
         // Completion: deferred callbacks run at the end of the next frame, while their widget is still valid.
 
-        public void Defer(Widget widget, Action callback)
+        public void Defer(Widget? widget, Action callback)
         {
             _completions.Add(new Completion
             {
@@ -845,7 +846,7 @@ namespace NodeUI
             _completions.AddRange(queued);
         }
 
-        private void Run(Action callback, string owner)
+        private void Run(Action callback, string? owner)
         {
             try { callback(); }
             catch (Exception e) { Services.LogError(Services.T("input.handler_error", ("handler", owner ?? "UIManager"), ("error", e.ToString()))); }
@@ -917,7 +918,7 @@ namespace NodeUI
         }
 
         /// <summary>Announces focus again, optionally including a changed ancestor such as a dialog title.</summary>
-        public bool Refocus(Widget ancestor = null)
+        public bool Refocus(Widget? ancestor = null)
         {
             if (!Visible(FocusedWidget)) return false;
             int index = ancestor == null ? _currentPath.Count - 1 : _currentPath.IndexOf(ancestor);
@@ -926,10 +927,10 @@ namespace NodeUI
             return true;
         }
 
-        public bool ReadCurrent(IReadOnlyList<SpeechElement> elements = null)
+        public bool ReadCurrent(IReadOnlyList<SpeechElement>? elements = null)
         {
             var widget = FocusedWidget;
-            return Visible(widget) && widget.Announce(elements);
+            return widget != null && Visible(widget) && widget.Announce(elements);
         }
 
         public bool ReadPath() => SpeakPath(_currentPath, 0);

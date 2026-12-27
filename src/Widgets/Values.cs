@@ -1,4 +1,4 @@
-#nullable disable warnings
+#nullable enable
 using System;
 using System.Collections.Generic;
 
@@ -12,10 +12,10 @@ namespace NodeUI.Widgets
     {
         public ValueWidget(string? id = null) : base(id) { }
 
-        public T RawValue { get; set; }
-        public Func<T> ValueGetter { get; set; }
-        public Action<T> ValueSetter { get; set; }
-        public Func<T, string> FormatValue { get; set; }
+        public T RawValue { get; set; } = default!;
+        public Func<T>? ValueGetter { get; set; }
+        public Action<T>? ValueSetter { get; set; }
+        public Func<T, string>? FormatValue { get; set; }
 
         public virtual T GetRawValue() => ValueGetter != null ? ValueGetter() : RawValue;
 
@@ -114,7 +114,7 @@ namespace NodeUI.Widgets
         }
 
         /// <summary>Live range, overriding Min and Max.</summary>
-        public Func<(double Min, double Max)> RangeGetter { get; set; }
+        public Func<(double Min, double Max)>? RangeGetter { get; set; }
 
         /// <summary>User changes move at most one step at a time.</summary>
         public bool OneStep { get; set; }

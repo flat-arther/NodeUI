@@ -1,4 +1,4 @@
-#nullable disable warnings
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,15 +28,15 @@ namespace NodeUI.Widgets
             });
         }
 
-        public bool Activate(InputEvent input = null) => Button.ActivateWidget(this, input);
+        public bool Activate(InputEvent? input = null) => Button.ActivateWidget(this, input);
 
-        public override Widget GetDefaultChild()
+        public override Widget? GetDefaultChild()
         {
             if (!Expanded || (LastFocusedChild == null && LastFocusedKey == null)) return null;
             return base.GetDefaultChild();
         }
 
-        public override Widget GetEntryChild(int direction) => GetDefaultChild();
+        public override Widget? GetEntryChild(int direction) => GetDefaultChild();
     }
 
     /// <summary>
@@ -71,7 +71,7 @@ namespace NodeUI.Widgets
 
         private List<Widget> FlatRows() => NavigationRows();
 
-        private (Widget Row, int Index) FocusedRow(List<Widget> rows)
+        private (Widget? Row, int Index) FocusedRow(List<Widget> rows)
         {
             for (var node = Manager?.FocusedWidget; node != null && node != this; node = node.Parent)
             {
@@ -81,11 +81,11 @@ namespace NodeUI.Widgets
             return (null, -1);
         }
 
-        private bool FocusRow(Widget target, int direction = 0)
+        private bool FocusRow(Widget? target, int direction = 0)
         {
             if (target == null) return false;
             if (target.Expanded) target.ClearDescent();
-            return Manager.SetFocus(target, direction: direction);
+            return Manager != null && Manager.SetFocus(target, direction: direction);
         }
 
         protected override bool NavigateRows(int direction)

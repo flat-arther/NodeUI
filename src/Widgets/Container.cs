@@ -1,4 +1,4 @@
-#nullable disable warnings
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +8,7 @@ namespace NodeUI.Widgets
     /// <summary>A widget whose children are navigated one at a time (Up/Down by default).</summary>
     public class Container : Widget, ICharInputHandler
     {
-        private EventSource<NavigationEvent> _navigationWrap;
+        private EventSource<NavigationEvent>? _navigationWrap;
         private int _pageSize = 10;
 
         public Container(string? id = null, bool navigation = false) : base(id)
@@ -26,13 +26,13 @@ namespace NodeUI.Widgets
         public virtual bool OnCharInput(string text) => Manager?.TypeToFind.Append(this, text) == true;
         internal bool UpdateSearchComposition(string text) => Manager?.TypeToFind.UpdateComposition(this, text) == true;
 
-        public Func<Container, string, Widget, IReadOnlyList<SearchResult>> SearchProvider { get; set; }
+        public Func<Container, string, Widget?, IReadOnlyList<SearchResult>>? SearchProvider { get; set; }
         public bool SearchDescriptions { get; set; } = true;
         public bool SearchCollapsed { get; set; } = true;
         public bool TypeToFindEnabled { get; set; }
         /// <summary>Inclusive descent depth; list default 2, tree default 3, other containers 5.</summary>
         public int SearchDepth { get; set; } = 5;
-        public Func<bool, IEnumerable<SearchCandidate>> TypeToFindCandidateProvider { get; set; }
+        public Func<bool, IEnumerable<SearchCandidate>>? TypeToFindCandidateProvider { get; set; }
         public virtual IEnumerable<SearchCandidate> GetTypeToFindCandidates(bool includeTooltips) =>
             TypeToFindCandidateProvider != null ? TypeToFindCandidateProvider(includeTooltips)
                 : TypeaheadSearch.CollectCandidates(this, SearchDepth, includeTooltips);
@@ -61,7 +61,7 @@ namespace NodeUI.Widgets
         public bool ConsumeNavigationAtBoundary { get; set; }
 
         public T Add<T>(T child, int index = -1) where T : Widget => AddChild(child, index);
-        public Widget Remove(Widget child, bool destroy = false) => RemoveChild(child, destroy);
+        public Widget? Remove(Widget child, bool destroy = false) => RemoveChild(child, destroy);
 
         protected void EmitNavigationWrap(int direction)
         {
@@ -74,7 +74,7 @@ namespace NodeUI.Widgets
         protected List<Widget> Candidates() =>
             Children.Where(c => !c.IsHidden() && (Manager == null || Manager.FocusTarget(c, 0) != null)).ToList();
 
-        public override Widget GetDefaultChild()
+        public override Widget? GetDefaultChild()
         {
             var candidates = Candidates();
             return candidates.FirstOrDefault(c => c.EffectiveFocusKey == LastFocusedKey)
@@ -83,7 +83,7 @@ namespace NodeUI.Widgets
                 ?? candidates.FirstOrDefault();
         }
 
-        public override Widget GetEntryChild(int direction)
+        public override Widget? GetEntryChild(int direction)
         {
             if (UseDirectionalEntry ?? Transparent)
             {
@@ -94,7 +94,7 @@ namespace NodeUI.Widgets
             return GetDefaultChild();
         }
 
-        public Func<Container, IEnumerable<Widget>> NavigationView { get; set; }
+        public Func<Container, IEnumerable<Widget>>? NavigationView { get; set; }
 
         protected List<Widget> NavigationRows()
         {
@@ -137,7 +137,7 @@ namespace NodeUI.Widgets
         private bool MoveTo(Widget row, int direction)
         {
             if (row.Expanded) row.ClearDescent();
-            return Manager.SetFocus(row, direction: direction);
+            return Manager != null && Manager.SetFocus(row, direction: direction);
         }
 
         public virtual bool Navigate(int direction)
@@ -264,7 +264,7 @@ namespace NodeUI.Widgets
             if (navigation) BindTabNavigation();
         }
 
-        public override Widget GetEntryChild(int direction)
+        public override Widget? GetEntryChild(int direction)
         {
             var candidates = Candidates();
             if (direction == 1) return candidates.FirstOrDefault();

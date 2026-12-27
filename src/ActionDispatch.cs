@@ -1,4 +1,4 @@
-#nullable disable warnings
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +13,7 @@ public abstract partial class InputScope
     public UIAction RegisterAction(UIAction action)
     {
         CheckAlive();
-        if (string.IsNullOrWhiteSpace(action?.Id) || action.Action == null)
+        if (action == null || string.IsNullOrWhiteSpace(action.Id) || action.Action == null)
             throw new ArgumentException("An action needs an ID and handler.", nameof(action));
         RemoveAction(action.Id);
         int insert = actions.FindIndex(existing => existing.Priority < action.Priority);
@@ -26,9 +26,9 @@ public abstract partial class InputScope
     {
         if (actions.RemoveAll(a => a.Id == id) > 0) ActionRemoved?.Invoke(id);
     }
-    public event Action<UIAction> ActionRegistered;
-    public event Action<string> ActionRemoved;
-    public event Action BindingsCleared;
+    public event Action<UIAction>? ActionRegistered;
+    public event Action<string>? ActionRemoved;
+    public event Action? BindingsCleared;
     protected void ClearBindings()
     {
         actions.Clear();
@@ -78,8 +78,8 @@ public abstract partial class InputScope
 
 public sealed partial class UIManager
 {
-    public event Action Stopping, InputReset;
-    public event Action<IReadOnlyList<Widget>> FocusPathChanged;
+    public event Action? Stopping, InputReset;
+    public event Action<IReadOnlyList<Widget>>? FocusPathChanged;
     public bool HasSearchQuery => TypeToFind.HasQuery;
 
     private bool IsGlobal(string id) => GetAction(id)?.Global == true;

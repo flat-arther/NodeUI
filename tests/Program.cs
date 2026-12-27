@@ -17,6 +17,7 @@ using (var restart = new UIManager(new UIOptions()))
     Check(restart.GetAction("UI.ReadPath") != null, "restart preserves built-in actions");
 }
 var ui = new UIManager();
+Widget Focused() => ui.FocusedWidget ?? throw new Exception("Expected a focused widget");
 var independent = new List<string>();
 using (var otherManager = new UIManager(new UIOptions { Say = independent.Add, Translate = (key, _) => "local " + key }))
 {
@@ -45,7 +46,7 @@ Check(decimal.Parse(spin.Buffer, spin.Culture) == 0.5m, "spin step and maximum")
 ui.Focus(document);
 Check(ui.Dispatch(UIActions.NextSection) && ui.Dispatch(UIActions.FollowLink) && followed, "document headings and links");
 ui.Focus(toolbar);
-Check(ui.FocusedWidget.Id == "tool", "toolbar descends into actions");
+Check(ui.FocusedWidget is { Id: "tool" }, "toolbar descends into actions");
 Flush();
 output.Clear();
 progress.Report(10); progress.Report(11); status.Publish("Ready"); Flush();
@@ -150,15 +151,15 @@ ui.Add(virtualList);
 var token = virtualList.Children[0].MountLifetime();
 virtualList.NavigateToLast();
 Flush();
-Check(virtualList.Children.Count <= 12 && ui.FocusedWidget.Id == "v99999" && token.IsCancellationRequested, "virtual last page and detach token");
-Check(virtualList.CurrentPage == 8334 && ui.FocusedWidget.GetPositionString() == "100000 of 100000", "source positions are global");
-Check(virtualList.FirstPage() && virtualList.GoToIndex(11) && virtualList.Navigate(1) && ui.FocusedWidget.Id == "v12", "automatic source boundary");
-Check(virtualList.Navigate(-1) && ui.FocusedWidget.Id == "v11", "backward boundary lands at previous end");
+Check(virtualList.Children.Count <= 12 && ui.FocusedWidget?.Id == "v99999" && token.IsCancellationRequested, "virtual last page and detach token");
+Check(virtualList.CurrentPage == 8334 && Focused().GetPositionString() == "100000 of 100000", "source positions are global");
+Check(virtualList.FirstPage() && virtualList.GoToIndex(11) && virtualList.Navigate(1) && ui.FocusedWidget?.Id == "v12", "automatic source boundary");
+Check(virtualList.Navigate(-1) && ui.FocusedWidget?.Id == "v11", "backward boundary lands at previous end");
 virtualList.SearchIndices = q => q == "x" ? new[] { 999, 58000 } : Array.Empty<int>();
 Type("x");
-Check(ui.FocusedWidget.Id == "v999" && ui.FocusedWidget.SearchPosition == (1,2), "search unmounted rows");
+Check(ui.FocusedWidget?.Id == "v999" && Focused().SearchPosition == (1,2), "search unmounted rows");
 Press("Next");
-Check(ui.FocusedWidget.Id == "v58000" && ui.FocusedWidget.SearchPosition == (2,2), "navigate remote results");
+Check(ui.FocusedWidget?.Id == "v58000" && Focused().SearchPosition == (2,2), "navigate remote results");
 Press("Search.Clear");
 ui.Remove("v");
 
@@ -176,23 +177,23 @@ paged.PageChanged += (_, e) => {
     changes++;
 };
 paged.PageChanging += veto;
-Check(!paged.NextPage() && changes == 0 && ui.FocusedWidget.Id == "row0", "cancel page");
+Check(!paged.NextPage() && changes == 0 && Focused().Id == "row0", "cancel page");
 paged.PageChanging -= veto;
 output.Clear();
 Check(paged.Navigate(1) && paged.Navigate(1) && changes == 1 && paged.CurrentPage == 2, "automatic boundary");
 Flush();
 Check(output.Any(t => t.Contains("Page 2 of 3")), "announce page");
-Check(paged.NavigatePage(-1) && paged.NavigatePage(1) && ui.FocusedWidget.Id == "row3", "keyboard stride independent of pagination");
+Check(paged.NavigatePage(-1) && paged.NavigatePage(1) && Focused().Id == "row3", "keyboard stride independent of pagination");
 paged.Pagination = new(PaginationMode.Manual, 2, announcePage: false);
-Check(!paged.Navigate(1) && paged.NavigateToFirst() && ui.FocusedWidget.Id == "row2", "manual navigation stays on page");
+Check(!paged.Navigate(1) && paged.NavigateToFirst() && Focused().Id == "row2", "manual navigation stays on page");
 Check(paged.PreviousPage() && !paged.PreviousPage() && !paged.GoToPage(4), "page bounds");
 Flush();
 output.Clear();
 Type("z");
-Check(paged.CurrentPage == 3 && ui.FocusedWidget.SearchPosition == (1,1) && output.Count == 1, "typeahead searches all pages");
+Check(paged.CurrentPage == 3 && Focused().SearchPosition == (1,1) && output.Count == 1, "typeahead searches all pages");
 Press("Search.Clear");
 paged.ReplaceChildren(new[] { new Button("row4") }, announce: false);
-Check(paged.CurrentPage == 1 && paged.PageCount == 1 && ui.FocusedWidget.Id == "row4", "shrink and restore by key");
+Check(paged.CurrentPage == 1 && paged.PageCount == 1 && Focused().Id == "row4", "shrink and restore by key");
 paged.ClearChildren();
 Check(paged.PageCount == 0 && paged.CurrentPage == 0 && !paged.LastPage(), "empty collection");
 ui.Remove("pages");
@@ -203,7 +204,7 @@ remote.SetPageSource(5, requests.Add);
 Check(requests[0].Complete(new[] { new Item("r0"), new Item("r1") }), "initial tree source");
 ui.Add(remote);
 Check(remote.NextPage() && remote.LastPage() && remote.IsPageLoading, "overlapping page loads");
-Check(!requests[1].Complete(Array.Empty<Widget>()) && requests[2].Complete(new[] { new Item("r4") }) && ui.FocusedWidget.Id == "r4", "ignore stale result");
+Check(!requests[1].Complete(Array.Empty<Widget>()) && requests[2].Complete(new[] { new Item("r4") }) && Focused().Id == "r4", "ignore stale result");
 remote.PreviousPage();
 ui.Remove("remote");
 Check(!requests[3].Complete(Array.Empty<Widget>()), "ignore detached result");
@@ -213,7 +214,7 @@ matrix.AddColumn(); matrix.AddColumn();
 for (int i = 0; i < 3; i++) matrix.AddRow(new Button("left" + i), new Button("right" + i));
 ui.Add(matrix);
 ui.SetFocus(matrix.GetCell(0, 1));
-Check(matrix.NextPage() && ui.FocusedWidget.Id == "right2", "grid retains column");
+Check(matrix.NextPage() && Focused().Id == "right2", "grid retains column");
 ui.Remove("matrix");
 
 var table = new DataTable("pagedTable") {
@@ -266,7 +267,7 @@ for (int i=0; i<200; ++i)
     var keys = Enumerable.Range(0, 10).OrderBy(_ => rng.Next()).Take(rng.Next(1,10)).Select(n => n.ToString()).ToArray();
     Sync(keys);
     Press(i % 2 == 0 ? "Previous" : "Next");
-    if (ui.FocusedWidget == null || ui.FocusedWidget.IsHidden() || !sync.Children.Contains(ui.FocusedWidget))
+    if (ui.FocusedWidget == null || Focused().IsHidden() || !sync.Children.Contains(ui.FocusedWidget))
         throw new Exception("Invalid focus at iteration " + i);
 }
 Check(true, "200 randomized refresh/navigation sequences");
@@ -313,7 +314,7 @@ Check(state.Checked == CheckState.Checked && state.Expanded == true && !state.En
 Press("Toggle");
 Check(branch.IsChecked, "disabled action remains locked");
 Press("Expand");
-Check(ui.FocusedWidget.Id == "leaf", "tree enters lazy row");
+Check(Focused().Id == "leaf", "tree enters lazy row");
 tree.Pagination = new(pageSize: 1);
 Check(tree.TotalItems == 2 && tree.CurrentPage == 2 && tree.FirstPage() && branch.IsFocused, "tree pages flattened visible rows");
 branch.Collapse();
@@ -324,9 +325,9 @@ for (int i = 0; i < 4; i++) section.Add(new Item("sub" + i));
 nestedTree.Add(new Item("after"));
 ui.Add(nestedTree);
 section.Expand();
-Check(section.NextPage() && ui.FocusedWidget.Id == "sub2" && nestedTree.TotalItems == 4, "independent branch window");
-Check(nestedTree.Navigate(1) && nestedTree.Navigate(1) && ui.FocusedWidget.Id == "after", "leave paged branch");
-Check(nestedTree.Navigate(-1) && ui.FocusedWidget.Id == "sub3", "remember branch page");
+Check(section.NextPage() && Focused().Id == "sub2" && nestedTree.TotalItems == 4, "independent branch window");
+Check(nestedTree.Navigate(1) && nestedTree.Navigate(1) && Focused().Id == "after", "leave paged branch");
+Check(nestedTree.Navigate(-1) && Focused().Id == "sub3", "remember branch page");
 var editor = new EditBox("editor") { AlwaysEdit = true, CommitOnActivation = false };
 ui.Add(editor);
 Flush();
@@ -483,7 +484,7 @@ for (int i=0;i<4;i++) picks.Add(new Item("pick"+i));
 ui.Add(picks);
 Press("SelectToggle");
 Press("ExtendDown");
-Check(picks.Selection.Snapshot().Length == 2 && ui.FocusedWidget.GetAccessibilityState().Selected == true, "extend shared selection");
+Check(picks.Selection.Snapshot().Length == 2 && Focused().GetAccessibilityState().Selected == true, "extend shared selection");
 picks.Selection.MaxSelections = 2;
 Press("SelectRows");
 Check(picks.Selection.Snapshot().Length == 2, "atomic selection cap");
@@ -500,7 +501,7 @@ Flush();
 Type("t");
 Check(!dd.IsOpen && dd.SelectedValue == 1 && dd.IsFocused, "closed dropdown ignores text");
 Press("Open");
-Check(dd.IsOpen && dd.ActiveOption?.Id == "one" && ui.FocusedWidget.GetAccessibilityState().Selected == true,"open announces selection");
+Check(dd.IsOpen && dd.ActiveOption?.Id == "one" && Focused().GetAccessibilityState().Selected == true,"open announces selection");
 Type("tw");
 Check(dd.ActiveOption?.Id == "two" && dd.SelectedValue == 1, "typeahead previews only");
 Press("Search.Clear"); Press("Cancel");
@@ -542,7 +543,7 @@ ui.Add(pageChoice); Flush();
 Press("Open"); Flush();
 Check(pageChoice.ActiveOption?.Id == "v3" && pageChoice.List.Children.Count == 2,"virtual open selected page");
 Type("z");
-Check(pageChoice.ActiveOption?.Id == "v7" && ui.FocusedWidget.SearchPosition == (1,1),"virtual search all options");
+Check(pageChoice.ActiveOption?.Id == "v7" && Focused().SearchPosition == (1,1),"virtual search all options");
 Press("Activate"); Flush();
 Check(pageChoice.SelectedId == "v7" && !pageChoice.IsOpen, "virtual commit");
 ui.Remove("pageChoice");
