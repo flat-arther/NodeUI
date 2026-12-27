@@ -9,14 +9,16 @@ public abstract partial class InputScope
 {
     private readonly List<UIAction> actions = new();
     public IReadOnlyList<UIAction> Actions => actions.AsReadOnly();
-    public UIAction GetAction(string id) => actions.Find(a => a.Id == id);
+    public UIAction? GetAction(string id) => actions.Find(a => a.Id == id);
     public UIAction RegisterAction(UIAction action)
     {
         CheckAlive();
         if (string.IsNullOrWhiteSpace(action?.Id) || action.Action == null)
             throw new ArgumentException("An action needs an ID and handler.", nameof(action));
         RemoveAction(action.Id);
-        actions.Add(action);
+        int insert = actions.FindIndex(existing => existing.Priority < action.Priority);
+        if (insert < 0) actions.Add(action);
+        else actions.Insert(insert, action);
         ActionRegistered?.Invoke(action);
         return action;
     }
