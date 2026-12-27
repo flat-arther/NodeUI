@@ -180,7 +180,7 @@ namespace NodeUI.Widgets
                 var (start, end) = layout.Line(layout.LineAt(Math.Min(_cursor, buffer.Length), _lineHint));
                 text = buffer.Substring(start, end - start);
             }
-            return Mask(text);
+            return Sensitive ? Mask(text) : text == buffer ? FormatText(text) : text;
         }
 
         /// <summary>The interaction hint for the current edit state, before any caller description.</summary>

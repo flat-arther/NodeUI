@@ -59,7 +59,7 @@ public partial class EditBox
         return true;
     }
     public void Conceal() => Revealed = false;
-    public string DisplayText => Sensitive && !Revealed ? Mask(Buffer) : Buffer;
+    public string DisplayText => Sensitive ? Revealed ? Buffer : Mask(Buffer) : FormattedText;
 
     public void ReadCounts()
     {

@@ -66,6 +66,7 @@ public partial class EditBox
             MaxLines.HasValue && text.Count(c => c == '\n') + 1 > MaxLines) return Error("limit");
         if (text.Length > 0)
         {
+            if (InputMask != null && !InputMask.Accepts(text, true)) return Error("invalid");
             if (Numeric && (!ValidSyntax(text) || !decimal.TryParse(text, NumberStyles.AllowLeadingSign |
                 NumberStyles.AllowDecimalPoint, Culture, out var number) || number < Minimum || number > Maximum))
                 return Error("number");

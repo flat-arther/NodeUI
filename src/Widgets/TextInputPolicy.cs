@@ -87,6 +87,7 @@ public partial class EditBox
     private bool PrepareInsertion(ref string text, int start, int end, bool paste)
     {
         text = Normalize(TransformInput == null ? text : TransformInput(text));
+        if (paste && InputMask != null) text = InputMask.Unformat(text);
         if (!Multiline) text = text.Replace("\n", "");
         if (Casing == TextCase.Upper) text = text.ToUpper(Culture);
         if (Casing == TextCase.Lower) text = text.ToLower(Culture);
@@ -133,7 +134,7 @@ public partial class EditBox
     {
         if (MaxWords.HasValue && Words(proposed) > MaxWords || MaxLines.HasValue && proposed.Count(c => c == '\n') + 1 > MaxLines
             || MaxLength.HasValue && Measure(proposed) > MaxLength) return Reject("edit.limit");
-        return ValidSyntax(proposed) && (Validator == null || Validator(proposed)) || Reject("edit.invalid");
+        return (InputMask == null || InputMask.Accepts(proposed)) && ValidSyntax(proposed) && (Validator == null || Validator(proposed)) || Reject("edit.invalid");
     }
 
     public event EventHandler InputRejected, LimitReached;
