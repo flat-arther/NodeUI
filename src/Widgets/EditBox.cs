@@ -50,6 +50,7 @@ namespace NodeUI.Widgets
         public EditBox(string id = null) : base(id)
         {
             Role = "edit";
+            BindSuggestions();
             BindKeys();
             OnInput.Subscribe(ClaimCharacterKey);
             OnFocus.Subscribe(e =>
@@ -60,6 +61,7 @@ namespace NodeUI.Widgets
             });
             OnDestroying.Subscribe(_ =>
             {
+                DismissSuggestions();
                 StopValidation();
                 document.Clear();
                 _composition = "";
@@ -67,6 +69,7 @@ namespace NodeUI.Widgets
             });
             OnUnmounted.Subscribe(e =>
             {
+                DismissSuggestions();
                 StopValidation();
                 if (!_suspended) return;
                 _suspended = false;
@@ -149,6 +152,7 @@ namespace NodeUI.Widgets
         public void SetText(string text, bool announce = false)
         {
             CheckAlive();
+            DismissSuggestions();
             text = Normalize(text);
             _buffer = text;
             // Read-only viewers anchor at the top so refreshed content doesn't drop the cursor on the last line.
@@ -270,6 +274,7 @@ namespace NodeUI.Widgets
             if (HasFocus) Manager?.UpdateImeTarget();
             if (_buffer != text) { _buffer = text; _cursor = text.Length; FireTextChanged(); }
             _value = text;
+            RememberInput(text);
             NotifyEdit("Commit", false, Committed);
             Complete(OnValueChange, new ValueChangeEvent { When = EventWhen.After, OldValue = old, Value = text });
             // AlwaysEdit boxes commit on every Enter as part of normal use; listeners confirm if they need to.
@@ -280,6 +285,7 @@ namespace NodeUI.Widgets
         public void Cancel()
         {
             if (!NotifyEdit("CancelEdit", true, Cancelling) || !Route("CancelEdit", true)) return;
+            DismissSuggestions();
             StopValidation();
             bool changed = _buffer != _original;
             _active = false;
@@ -311,6 +317,7 @@ namespace NodeUI.Widgets
         // Leaving mid-edit would strand the buffer, so it is cancelled; AlwaysEdit boxes keep their text live.
         private void OnFocusLeave(bool opensHelp)
         {
+            DismissSuggestions();
             Conceal();
             if (opensHelp && _active) { _suspended = true; return; }
             EndGrouping();
@@ -397,6 +404,16 @@ namespace NodeUI.Widgets
             return ReplaceSelection(text, ChangeKind.Separate, accepted => Say(Mask(SpeakableChar(accepted))));
         }
 
+        public bool ReplaceRange(int start, int end, string text)
+        {
+            if (_readOnly || !IsEnabled() || start < 0 || end < start || end > Buffer.Length ||
+                Layout.Floor(start) != start || Layout.Floor(end) != end) return false;
+            if (!string.IsNullOrEmpty(text) && !PrepareInsertion(ref text, start, end, false)) return false;
+            text ??= "";
+            return ApplyEdit(Buffer.Substring(0,start) + text + Buffer.Substring(end), start + text.Length,
+                ChangeKind.Separate, text, _ => {}, start, end, "Replace");
+        }
+
         private bool ReplaceSelection(string text, ChangeKind kind, Action<string> announce, bool paste = false)
         {
             if (_readOnly || !IsEnabled()) return false;
@@ -468,6 +485,7 @@ namespace NodeUI.Widgets
                 CheckRemaining(edit.Previous);
                 TextChanged?.Invoke(this, edit);
                 if (ValidateWhileTyping) Validate();
+                RefreshSuggestions();
             }
             return true;
         }

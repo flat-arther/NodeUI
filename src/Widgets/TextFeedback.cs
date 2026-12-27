@@ -38,6 +38,7 @@ public partial class EditBox
         set
         {
             if (sensitive == value) return;
+            DismissSuggestions();
             sensitive = value;
             Revealed = false;
             if (value) { previousLimit = HistoryLimit; HistoryLimit = 0; }
