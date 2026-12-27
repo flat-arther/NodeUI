@@ -167,7 +167,7 @@ public partial class Dropdown
 
     private bool Apply(string[] ids, bool silent, bool close, bool confirm)
     {
-        if (applying || Destroyed || !silent && (!IsEnabled() || IsHidden())) return false;
+        if (applying && !silent || Destroyed || !silent && (!IsEnabled() || IsHidden())) return false;
         var choices = ids.Select(id => byId.TryGetValue(id,out var o) ? o : null).ToArray();
         if (choices.Any(o => o == null)) return false;
         if (!List.Selection.Multiple && ids.Length > 1) return false;
@@ -179,13 +179,14 @@ public partial class Dropdown
         }
         if (selectedIds.SequenceEqual(ids))
         {
-            if (close && IsOpen) CloseCore(DropdownCloseReason.Confirmed);
+            if (close && IsOpen && !CloseCore(DropdownCloseReason.Confirmed)) return false;
             return confirm;
         }
         var old = RawValue;
         var value = List.Selection.Multiple ? choices.Select(o => o.Value).ToArray() : choices.FirstOrDefault()?.Value;
         var change = new SelectionChange<string>(selectedIds,ids);
         var manager = Manager;
+        bool previousApplying = applying;
         applying = true;
         try
         {
@@ -206,7 +207,7 @@ public partial class Dropdown
             if (silent) return true;
             WithFocusKey(() => ValueSetter?.Invoke(value));
         }
-        finally { applying = false; }
+        finally { applying = previousApplying; }
         if (Destroyed) { manager?.Refocus(); return true; }
         Manager?.TypeToFind.ClearForAction();
         int revision = _openRevision;

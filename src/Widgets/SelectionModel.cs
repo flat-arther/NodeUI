@@ -94,7 +94,8 @@ public abstract partial class CollectionContainer
         }
     }
     public Func<Widget,string>? SelectionKey { get; set; }
-    private string KeyFor(Widget row) => SelectionKey?.Invoke(row) ?? row.EffectiveFocusKey;
+    private string KeyFor(Widget row) => SelectionKey?.Invoke(row) ??
+        (this is DataTable && row is DataTableCell { RowIndex: > 0 } ? row.Parent.EffectiveFocusKey : row.EffectiveFocusKey);
     internal bool SelectedRow(Widget row) => selection != null && selection.Contains(KeyFor(row));
     private IEnumerable<Widget> SelectableRows()
     {
@@ -108,7 +109,12 @@ public abstract partial class CollectionContainer
             if (PageTarget(i) is Widget row && row.IsEnabled() && !row.IsHidden()) yield return row;
     }
     internal void ResetSelectionAnchor() => anchor = null;
-    public bool SelectAllRows() => Selection.Multiple && Selection.Replace(this, SelectableRows().Select(KeyFor));
+    public bool SelectAllRows()
+    {
+        if (!Selection.Multiple) return false;
+        var rows = this is Grid grid ? grid.SelectionCells() : SelectableRows();
+        return Selection.Replace(this,rows.Select(KeyFor));
+    }
     public bool ToggleCurrentSelection()
     {
         var row = Manager?.FocusedWidget;

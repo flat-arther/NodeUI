@@ -465,4 +465,24 @@ Check(guarded.IsOpen && guarded.SelectedId=="a" && guarded.PendingIds.Single()==
 Chord(Key.Tab); Flush();
 Check(!guarded.IsOpen && nextField.IsFocused,"Tab exits to next panel control");
 ui.Remove("controls");
+var typed = new Dropdown<int>("typed",new[] {new DropdownOption<int>("1","First",1),new DropdownOption<int>("2","Second",2)})
+    { SelectionMode = SelectionMode.Multiple };
+Check(typed.SetSelectedValues(new[] {1,2},true) && typed.SelectedValues.Count == 2,"initialize typed multi-selection");
+typed.RemoveOption("1");
+Check(typed.SelectedValues.Single() == 2, "reconcile deleted selection");
+var selectionGrid = new Grid("selectionGrid") { SelectionMode = SelectionMode.Multiple };
+selectionGrid.AddColumn(); selectionGrid.AddColumn();
+selectionGrid.AddRow(new Button("cell1"),new Button("cell3")); selectionGrid.AddRow(new Button("cell2"),new Button("cell4"));
+ui.Add(selectionGrid);
+Chord(Key.A,ctrl:true);
+Check(selectionGrid.Selection.Snapshot().Length == 4,"grid selects across rows");
+ui.Remove("selectionGrid");
+var selectionTree = new Tree("selectionTree") { SelectionMode = SelectionMode.Extended };
+selectionTree.Add(new Item("enabled1"));
+selectionTree.Add(new Item("disabled") { Enabled = false });
+selectionTree.Add(new Item("enabled2"));
+ui.Add(selectionTree);
+Chord(Key.DownArrow,shift:true);
+Check(selectionTree.Selection.Snapshot().Length == 2 && !selectionTree.Selection.Contains("disabled"),"tree range skips disabled rows");
+ui.Remove("selectionTree");
 ui.Dispose();

@@ -23,6 +23,8 @@ ui.EndTick();
 
 Lists, trees, grids and tables support optional [pagination](docs/architecture.md#pagination). Lists and trees can load one page at a time.
 
+See [selection and dropdowns](docs/selection.md) for choice controls and shared selection.
+
 See [editing text](docs/editing.md) for editing policies, validation, privacy and suggestions.
 
 Call the manager on one thread. A turn runs pending callbacks and coalesces announcements.

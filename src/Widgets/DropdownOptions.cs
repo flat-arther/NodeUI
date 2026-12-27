@@ -177,9 +177,24 @@ public partial class Dropdown
     }
 }
 
-public class Dropdown<T> : Dropdown
+public sealed class DropdownOption<T> : DropdownOption where T : notnull
 {
-    public Dropdown(string id = null) : base(id)
+    public new T Value
+    {
+        get => (T)base.Value;
+        set => base.Value = value;
+    }
+    public DropdownOption(string id, Dynamic<string> label, T value)
+    {
+        Id = id;
+        Label = label;
+        Value = value;
+    }
+}
+
+public class Dropdown<T> : Dropdown where T : notnull
+{
+    public Dropdown(string id = null, IEnumerable<DropdownOption<T>> options = null) : base(id,options)
     {
         SelectionChanged += (_,_) => TypedSelectionChanged?.Invoke(SelectedValues);
     }
@@ -192,5 +207,16 @@ public class Dropdown<T> : Dropdown
         get => SelectedValues.FirstOrDefault();
         set => SetValue(value);
     }
-    public void AddOption(string id,string label,T value) => AddOption(new DropdownOption { Id = id, Label = label, Value = value });
+    public void AddOption(string id,string label,T value) => AddOption(new DropdownOption<T>(id,label,value));
+    public bool SetSelectedValues(IEnumerable<T> values, bool silent = false)
+    {
+        var ids = new List<string>();
+        foreach (var value in values)
+        {
+            var choice = Options.FirstOrDefault(o => Equals(o.Value,value));
+            if (choice == null) return false;
+            ids.Add(choice.Id);
+        }
+        return SetSelectedIds(ids,silent);
+    }
 }

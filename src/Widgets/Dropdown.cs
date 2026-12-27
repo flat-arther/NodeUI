@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace NodeUI.Widgets
 {
-    public sealed class DropdownOption
+    public class DropdownOption
     {
         public string Id;
         public Dynamic<string> Label;
