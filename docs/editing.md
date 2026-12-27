@@ -18,7 +18,7 @@ notes.Feedback.RemainingThresholds = new[] { 100, 50, 10 };
 ```
 
 Shift+Enter inserts one newline in an active writable multiline field. Plain Enter follows
-EnterToCommit. Leave TabText unset for normal Tab navigation, or set it to a tab or spaces
+CommitOnActivation. Leave TabText unset for normal Tab navigation, or set it to a tab or spaces
 for indentation. Ctrl+Z and Ctrl+Y use the bounded HistoryLimit. Overwrite replaces the next
 character on typing. SetSelection takes anchor then caret. GoToLine is one-based.
 Hosts can bind Find, FindNext, FindPrevious, ReplaceAll, SelectWord, SelectLine,

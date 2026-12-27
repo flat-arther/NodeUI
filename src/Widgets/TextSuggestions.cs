@@ -109,15 +109,15 @@ public partial class EditBox
 
     private void BindSuggestions()
     {
-        void BindChoice(string action, Action run) => RegisterAction(new UIAction {
-            Id = action, Group = ActionGroups.Editing, Description = action,
+        void BindChoice(string id, string action, Action run) => RegisterAction(new UIAction {
+            Id = id, Group = ActionGroups.Editing, Description = action,
             Available = () => SuggestionsOpen, When = _ => SuggestionsOpen,
             Action = e => { e.Prevent(); run(); }
         });
         void Move(int delta) { choice = (choice + delta + matches.Length) % matches.Length; ReadSuggestion(); }
-        BindChoice("action.next_suggestion", () => Move(1));
-        BindChoice("action.previous_suggestion", () => Move(-1));
-        BindChoice("action.accept_suggestion", () => AcceptSuggestion());
-        BindChoice("action.dismiss_suggestions", DismissSuggestions);
+        BindChoice("NextSuggestion", "action.next_suggestion", () => Move(1));
+        BindChoice("PreviousSuggestion", "action.previous_suggestion", () => Move(-1));
+        BindChoice("AcceptSuggestion", "action.accept_suggestion", () => AcceptSuggestion());
+        BindChoice("DismissSuggestions", "action.dismiss_suggestions", DismissSuggestions);
     }
 }

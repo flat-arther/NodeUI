@@ -44,7 +44,7 @@ namespace NodeUI.Widgets
         public int HistoryLimit { get => document.History.Limit; set => document.History.Limit = value; }
         public bool CanUndo => document.History.Undo.Count > 0;
         public bool CanRedo => document.History.Redo.Count > 0;
-        private bool _active, _suspended, _readOnly, _alwaysEdit, _enterToCommit = true, _multiline = true;
+        private bool _active, _suspended, _readOnly, _alwaysEdit, _commitOnActivation = true, _multiline = true;
         private EventSource<ValueChangeEvent> _textChange;
 
         public EditBox(string id = null) : base(id)
@@ -128,11 +128,11 @@ namespace NodeUI.Widgets
         /// <summary>Commit guard: returns null to allow, or an error message that is spoken and blocks the commit.</summary>
         public Func<string, string> CommitValidator { get; set; }
 
-        /// <summary>Enter commits. When off, Enter while editing bubbles up (e.g. to a dialog's default action).</summary>
-        public bool EnterToCommit
+        /// <summary>Allow EditOrCommit to commit an active edit.</summary>
+        public bool CommitOnActivation
         {
-            get => _enterToCommit;
-            set => _enterToCommit = value;
+            get => _commitOnActivation;
+            set => _commitOnActivation = value;
         }
 
         /// <summary>Allows newline input. Single-line fields keep all cursor and selection commands.</summary>
@@ -702,7 +702,7 @@ namespace NodeUI.Widgets
             RegisterAction(new UIAction
             {
                 Id = "EditOrCommit", AllowRepeat = false, Description = "action.edit_enter",
-                Available = () => !_active || (!_readOnly && _enterToCommit), PassThrough = true,
+                Available = () => !_active || (!_readOnly && _commitOnActivation), PassThrough = true,
                 Action = e =>
                 {
                     if (!_active)
@@ -711,7 +711,7 @@ namespace NodeUI.Widgets
                         BeginEdit();
                         return;
                     }
-                    if (_readOnly || !_enterToCommit) return;
+                    if (_readOnly || !_commitOnActivation) return;
                     e.Prevent();
                     Commit();
                 },
@@ -779,9 +779,7 @@ namespace NodeUI.Widgets
 
             BindEdit("Copy", "action.copy", () => Copy(), repeat: false);
             BindEdit("Cut", "action.cut", () => Copy(cut: true), write: true, repeat: false);
-            BindEdit("CutDelete", "action.cut", () => Copy(cut: true), write: true, repeat: false);
             BindEdit("Paste", "action.paste", Paste, write: true, repeat: false);
-            BindEdit("PasteInsert", "action.paste", Paste, write: true, repeat: false);
             BindEdit("Undo", "action.undo_edit", () => RestoreEdit(false), write: true, repeat: false);
             BindEdit("Redo", "action.redo_edit", () => RestoreEdit(true), write: true, repeat: false);
             BindEdit("SelectAll", "action.select_all", SelectAll, repeat: false);

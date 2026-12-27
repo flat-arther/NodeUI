@@ -108,8 +108,8 @@ Containers expose actions according to their navigation policy. Panels use contr
 | --- | --- |
 | `Cancel` | Escape |
 | `DefaultAction` | Enter |
-| `PreviousButton` | LeftArrow |
-| `NextButton` | RightArrow |
+| `PreviousButton` | UpArrow |
+| `NextButton` | DownArrow |
 
 ## Dropdown
 
@@ -161,10 +161,8 @@ Containers expose actions according to their navigation policy. Panels use contr
 | `SelectParagraphUp` | Ctrl+Shift+UpArrow |
 | `SelectParagraphDown` | Ctrl+Shift+DownArrow |
 | `Copy` | Ctrl+C |
-| `Cut` | Ctrl+X |
-| `CutDelete` | Shift+Delete |
-| `Paste` | Ctrl+V |
-| `PasteInsert` | Shift+Insert |
+| `Cut` | Ctrl+X / Shift+Delete |
+| `Paste` | Ctrl+V / Shift+Insert |
 | `Undo` | Ctrl+Z |
 | `Redo` | Ctrl+Y |
 | `SelectAll` | Ctrl+A |
@@ -203,16 +201,16 @@ Containers expose actions according to their navigation policy. Panels use contr
 | `PreviousControl` | Shift+Tab |
 | `NextPage` | Ctrl+Tab |
 | `PreviousPage` | Ctrl+Shift+Tab |
-| `SelectPage.0..9` | Ctrl+Digit1..0 |
+| `SelectPage.<index>` | Ctrl+1 through Ctrl+0 for the first ten pages, starting at index 0 |
 
 ## Edit box suggestions
 
 | Action | Suggested input |
 | --- | --- |
-| `action.next_suggestion` | DownArrow |
-| `action.previous_suggestion` | UpArrow |
-| `action.accept_suggestion` | Tab |
-| `action.dismiss_suggestions` | Escape |
+| `NextSuggestion` | DownArrow |
+| `PreviousSuggestion` | UpArrow |
+| `AcceptSuggestion` | Tab |
+| `DismissSuggestions` | Escape |
 
 ## Items and trees
 
