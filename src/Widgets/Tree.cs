@@ -8,7 +8,7 @@ namespace NodeUI.Widgets
     /// <summary>A general-purpose row. Children are visible while expanded; Enter activates when something listens.</summary>
     public class Item : RowCollection, IActivatable
     {
-        public Item(string id = null) : base(id, navigation: false)
+        public Item(string? id = null) : base(id, navigation: false)
         {
             Role = "item";
             ExpansionMode = ExpansionMode.Inherit;
@@ -45,7 +45,7 @@ namespace NodeUI.Widgets
     /// </summary>
     public class Tree : RowCollection
     {
-        public Tree(string id = null) : base(id, navigation: false)
+        public Tree(string? id = null) : base(id, navigation: false)
         {
             TypeToFindEnabled = true; SearchDepth = 3;
             Role = "tree";

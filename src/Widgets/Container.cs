@@ -11,7 +11,7 @@ namespace NodeUI.Widgets
         private EventSource<NavigationEvent> _navigationWrap;
         private int _pageSize = 10;
 
-        public Container(string id = null, bool navigation = false) : base(id)
+        public Container(string? id = null, bool navigation = false) : base(id)
         {
             ExpansionMode = ExpansionMode.None;
             if (navigation) BindNavigation();
@@ -227,7 +227,7 @@ namespace NodeUI.Widgets
     /// <summary>Vertical list: Up/Down, Home/End, Page Up/Down; children speak "n of m".</summary>
     public class ListWidget : RowCollection
     {
-        public ListWidget(string id = null, bool navigation = true) : base(id, navigation)
+        public ListWidget(string? id = null, bool navigation = true) : base(id, navigation)
         {
             TypeToFindEnabled = true; SearchDepth = 2;
             Role = "list";
@@ -240,7 +240,7 @@ namespace NodeUI.Widgets
     /// <summary>List navigated with Left/Right.</summary>
     public class HorizontalList : ListWidget
     {
-        public HorizontalList(string id = null, bool navigation = true) : base(id, navigation: false)
+        public HorizontalList(string? id = null, bool navigation = true) : base(id, navigation: false)
         {
             TypeToFindEnabled = false;
             Role = "horizontal_list";
@@ -257,7 +257,7 @@ namespace NodeUI.Widgets
     /// <summary>Group of controls navigated with Tab/Shift+Tab.</summary>
     public class Panel : Container
     {
-        public Panel(string id = null, bool navigation = true) : base(id, navigation: false)
+        public Panel(string? id = null, bool navigation = true) : base(id, navigation: false)
         {
             Role = "panel";
             ChildExpansion = ExpansionMode.Inline;

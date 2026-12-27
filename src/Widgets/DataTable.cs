@@ -39,7 +39,7 @@ namespace NodeUI.Widgets
 
     public class DataTableRow : Container, IActivatable
     {
-        public DataTableRow(DataTable table, object row, string id = null) : base(id, navigation: false)
+        public DataTableRow(DataTable table, object row, string? id = null) : base(id, navigation: false)
         {
             Table = table;
             Row = row;
@@ -86,7 +86,7 @@ namespace NodeUI.Widgets
 
     public class DataTableCell : Widget, IActivatable
     {
-        public DataTableCell(DataTable table, DataTableColumn column, int columnIndex, object row, int rowIndex, object rowKey, string id = null)
+        public DataTableCell(DataTable table, DataTableColumn column, int columnIndex, object row, int rowIndex, object rowKey, string? id = null)
             : base(id)
         {
             Table = table;
@@ -218,7 +218,7 @@ namespace NodeUI.Widgets
     {
         private EventSource<TableEvent> _rowFocus, _cellFocus, _rebuilt, _sortChanged, _rowActivation;
 
-        public DataTable(string id = null) : base(id, navigation: false)
+        public DataTable(string? id = null) : base(id, navigation: false)
         {
             TypeToFindEnabled = true;
             Role = "table";

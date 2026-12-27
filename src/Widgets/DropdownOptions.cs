@@ -197,7 +197,7 @@ public sealed class DropdownOption<T> : DropdownOption where T : notnull
 
 public class Dropdown<T> : Dropdown where T : notnull
 {
-    public Dropdown(string id = null, IEnumerable<DropdownOption<T>> options = null) : base(id,options)
+    public Dropdown(string? id = null, IEnumerable<DropdownOption<T>> options = null) : base(id,options)
     {
         SelectionChanged += (_,_) => TypedSelectionChanged?.Invoke(SelectedValues);
     }

@@ -237,3 +237,18 @@ Containers expose actions according to their navigation policy. Panels use contr
 | `PageDecrease` | PageDown |
 | `PageIncrease` | PageUp |
 | `Toggle` | Enter / Space |
+
+## Additional controls
+
+| Control | Actions | Suggested input |
+| --- | --- | --- |
+| Toolbar | Previous, Next | Left and Right |
+| SpinBox | Increase, Decrease | Up and Down |
+| DocumentViewer | PreviousSection, NextSection, FollowLink | Shift+H, H, Enter |
+
+SpinBox edits a decimal draft and respects Step, Minimum, Maximum and Culture.
+Commit validates the draft. DocumentViewer.SetDocument takes one-based heading
+lines and link callbacks. The viewer inherits read-only navigation and search.
+ProgressBar.Report accepts 0 through 100 or null for indeterminate work.
+StatusRegion.Publish and ProgressBar use polite live regions by default. Both
+coalesce updates until EndTick and ignore hidden or inactive roots.

@@ -56,7 +56,7 @@ namespace NodeUI
         private EventSource<PropertyChangedEvent> _propertyChanged;
         private EventSource<WidgetEvent> _mounted, _unmounted, _destroying, _destroyed;
 
-        public Widget(string id = null)
+        public Widget(string? id = null)
         {
             Id = string.IsNullOrEmpty(id) ? $"{GetType().Name}:{++_nextId}" : id;
         }

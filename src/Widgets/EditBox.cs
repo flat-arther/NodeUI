@@ -47,7 +47,7 @@ namespace NodeUI.Widgets
         private bool _active, _suspended, _readOnly, _alwaysEdit, _commitOnActivation = true, _multiline = true;
         private EventSource<ValueChangeEvent> _textChange;
 
-        public EditBox(string id = null) : base(id)
+        public EditBox(string? id = null) : base(id)
         {
             Role = "edit";
             BindSuggestions();

@@ -13,7 +13,7 @@ namespace NodeUI.Widgets
     /// <summary>Plain spoken text. The description is folded into the label.</summary>
     public class StaticText : Widget
     {
-        public StaticText(string id = null) : base(id)
+        public StaticText(string? id = null) : base(id)
         {
             Role = "text";
             Speech.Role = false;
@@ -34,7 +34,7 @@ namespace NodeUI.Widgets
     /// <summary>Activates on initial Enter or Space press. Before can be prevented; After fires at the end of the next frame.</summary>
     public class Button : Widget, IActivatable
     {
-        public Button(string id = null, Action activated = null) : base(id)
+        public Button(string? id = null, Action activated = null) : base(id)
         {
             Role = "button";
             BindActivation();
@@ -83,7 +83,7 @@ namespace NodeUI.Widgets
     /// <summary>Menu entry: activates on Enter only and doesn't speak its role.</summary>
     public class MenuItem : Button
     {
-        public MenuItem(string id = null, Action activated = null) : base(id, activated)
+        public MenuItem(string? id = null, Action activated = null) : base(id, activated)
         {
             Role = "menu_item";
             Speech.Role = false;
@@ -92,7 +92,7 @@ namespace NodeUI.Widgets
 
     public class Tab : Widget
     {
-        public Tab(string id = null) : base(id)
+        public Tab(string? id = null) : base(id)
         {
             Role = "tab";
         }
@@ -101,7 +101,7 @@ namespace NodeUI.Widgets
     /// <summary>The in-game view. Game action bindings (<see cref="Services.RegisterGameAction"/>) apply only here.</summary>
     public partial class GameView : Widget
     {
-        public GameView(string id = null) : base(id)
+        public GameView(string? id = null) : base(id)
         {
             Role = "silent";
             ExpansionMode = ExpansionMode.None;

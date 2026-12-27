@@ -14,7 +14,7 @@ namespace NodeUI.Widgets
     {
         private readonly List<(Container Widget, List<Container> Tiers)> _columns = new List<(Container, List<Container>)>();
 
-        public Grid(string id = null) : base(id, navigation: false)
+        public Grid(string? id = null) : base(id, navigation: false)
         {
             TypeToFindEnabled = true;
             Role = "grid";

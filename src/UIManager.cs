@@ -746,7 +746,6 @@ namespace NodeUI
                     target = child;
                 }
             }
-            FlushRegions();
             var announcement = _focusAnnouncement;
             bool preserve = announcement != null && announcement.Root == root.Root && matched
                 && announcement.Key == target.EffectiveFocusKey;

@@ -36,7 +36,7 @@ namespace NodeUI.Widgets
         private EventSource<OptionFocusEvent> _optionFocus;
         private int _openRevision;
 
-        public Dropdown(string id = null, IEnumerable<DropdownOption> options = null) : base(id, navigation: false)
+        public Dropdown(string? id = null, IEnumerable<DropdownOption> options = null) : base(id, navigation: false)
         {
             Role = "dropdown";
             // The options list already announces the dropdown label when entered directly.

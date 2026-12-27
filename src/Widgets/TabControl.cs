@@ -5,7 +5,7 @@ namespace NodeUI.Widgets
 {
     public class TabPage : Panel
     {
-        public TabPage(string id = null) : base(id)
+        public TabPage(string? id = null) : base(id)
         {
             Role = "tab_page";
             WrapAround = false;
@@ -29,7 +29,7 @@ namespace NodeUI.Widgets
         private readonly List<(Widget Page, Tab Tab)> _pages = new List<(Widget, Tab)>();
         private EventSource<SelectionChangedEvent> _selectionChanged;
 
-        public TabControl(string id = null) : base(id)
+        public TabControl(string? id = null) : base(id)
         {
             Role = "tab_control";
             Transparent = true;

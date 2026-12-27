@@ -29,6 +29,29 @@ using (var otherManager = new UIManager(new UIOptions { Say = independent.Add, T
 }
 ui.Start();
 void Flush() { ui.BeginTick(); ui.EndTick(); }
+var extraControls = new Panel("extraControls");
+var spin = extraControls.Add(new SpinBox("quantity") { Step = 0.25m, Maximum = 0.5m });
+var document = extraControls.Add(new DocumentViewer("manual"));
+bool followed = false;
+document.SetDocument("Contents\nDetails", new[] { 1, 2 }, new Dictionary<int,Action> { [2] = () => followed = true });
+var progress = extraControls.Add(new ProgressBar("loading"));
+var status = extraControls.Add(new StatusRegion("status"));
+var toolbar = extraControls.Add(new Toolbar("tools"));
+toolbar.Add(new Button("tool"));
+ui.Add(extraControls, focusTarget: spin);
+Flush();
+ui.Dispatch(UIActions.Increase); ui.Dispatch(UIActions.Increase); ui.Dispatch(UIActions.Increase);
+Check(decimal.Parse(spin.Buffer, spin.Culture) == 0.5m, "spin step and maximum");
+ui.Focus(document);
+Check(ui.Dispatch(UIActions.NextSection) && ui.Dispatch(UIActions.FollowLink) && followed, "document headings and links");
+ui.Focus(toolbar);
+Check(ui.FocusedWidget.Id == "tool", "toolbar descends into actions");
+Flush();
+output.Clear();
+progress.Report(10); progress.Report(11); status.Publish("Ready"); Flush();
+Check(output.Contains("10%") && output.Contains("Ready"), "progress threshold and status output");
+ui.Remove(extraControls.Id);
+Flush();
 var pages = new TabControl("pages");
 for (int i = 0; i < 11; i++) pages.AddPage("Page " + i).Add(new Button("go" + i));
 ui.Add(pages);

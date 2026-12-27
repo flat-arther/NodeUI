@@ -13,7 +13,7 @@ namespace NodeUI.Widgets
     {
         private EventSource<ActionEvent> _cancel;
 
-        public Dialog(string id = null) : base(id)
+        public Dialog(string? id = null) : base(id)
         {
             Role = "dialog";
             TrapInput = true;
