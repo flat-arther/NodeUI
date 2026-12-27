@@ -45,6 +45,10 @@ ui.Dispatch("Test.Route");
 Check(string.Join(",", owners) == "toggle,list,manager", "dispatch bubbles through focus path");
 foreach (var scope in new InputScope[] { ui, list, box }) scope.RemoveAction("Test.Route");
 
+int intercepted = 0;
+ui.RegisterAction(new UIAction { Id = UIActions.Toggle, Global = true, Action = e => { intercepted++; e.Prevent(); } });
+Check(ui.Dispatch(UIActions.Toggle) && intercepted == 1 && box.IsChecked, "global action precedes focused control");
+ui.RemoveAction(UIActions.Toggle);
 var route = new List<string>();
 list.PreviewAction += (_, e) => route.Add("capture");
 EventHandler<OperationEvent> veto = (_, e) => { route.Add("target"); e.Cancel(); };

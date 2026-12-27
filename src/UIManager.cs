@@ -96,13 +96,13 @@ namespace NodeUI
         {
             Options = options ?? throw new ArgumentNullException(nameof(options));
             Output = options.Say;
-            RegisterAction(new UIAction { Id = "UI.ReadPath", AllowRepeat = false, Description = "input.read_focus_path",
+            RegisterAction(new UIAction { Id = "UI.ReadPath", Global = true, AllowRepeat = false, Description = "input.read_focus_path",
                 Action = e => { e.Prevent(); ReadPath(); } });
             TypeToFind = new TypeToFind(this);
-            RegisterAction(new UIAction { Id = "Search.Clear", AllowRepeat = false,
+            RegisterAction(new UIAction { Id = "Search.Clear", Global = true, AllowRepeat = false,
                 Description = "modsettings.search_clear", When = e => TypeToFind.HasQuery,
                 Action = e => { TypeToFind.ClearActive(); e.Prevent(); } });
-            RegisterAction(new UIAction { Id = "Search.Backspace",
+            RegisterAction(new UIAction { Id = "Search.Backspace", Global = true,
                 Description = "modsettings.search_backspace", When = e => TypeToFind.HasQuery,
                 Action = e => { TypeToFind.BackspaceActive(); e.Prevent(); } });
         }
