@@ -25,19 +25,22 @@ namespace NodeUI.Widgets
     /// <see cref="ReadOnly"/> for navigable text viewers. Cursor positions are UTF-16 offsets ("before this
     /// index"). Read-only fields wrap at the configured review length.
     /// </summary>
-    public class EditBox : Widget, ICharInputHandler
+    public partial class EditBox : Widget, ICharInputHandler
     {
-        private string _value = "", _buffer = "", _original = "";
+        private readonly TextDocument document = new();
+        private string _value { get => document.Value; set => document.Value = value; }
+        private string _buffer { get => document.Buffer; set => document.Buffer = value; }
+        private string _original { get => document.Original; set => document.Original = value; }
         private string _composition = "";
-        private int _cursor;
-        private int? _selStart;
+        private int _cursor { get => document.Cursor; set => document.Cursor = value; }
+        private int? _selStart { get => document.Anchor; set => document.Anchor = value; }
         private int? _lineHint, _preferredColumn;
-        private EditTextLayout _layout;
-        private const int HistoryLimit = 100, SpeakLimit = 500;
+        private const int SpeakLimit = 500;
         private enum ChangeKind { Separate, Typing, Backspace, Delete }
         private ChangeKind _lastChange;
-        private readonly List<(string Text, int Cursor, int? Anchor)> _undo = new List<(string, int, int?)>();
-        private readonly List<(string Text, int Cursor, int? Anchor)> _redo = new List<(string, int, int?)>();
+        public int HistoryLimit { get => document.History.Limit; set => document.History.Limit = value; }
+        public bool CanUndo => document.History.Undo.Count > 0;
+        public bool CanRedo => document.History.Redo.Count > 0;
         private bool _active, _suspended, _readOnly, _alwaysEdit, _enterToCommit = true, _multiline = true;
         private EventSource<ValueChangeEvent> _textChange;
 
@@ -439,8 +442,8 @@ namespace NodeUI.Widgets
             if (changed)
             {
                 if (kind == ChangeKind.Separate || _lastChange != kind || SelectionRange() != null)
-                    Push(_undo);
-                _redo.Clear();
+                    document.Push(false);
+                document.History.Redo.Clear();
                 _buffer = text;
             }
             _lastChange = changed ? kind : ChangeKind.Separate;
@@ -452,17 +455,11 @@ namespace NodeUI.Widgets
             if (changed) FireTextChanged();
         }
 
-        private void Push(List<(string Text, int Cursor, int? Anchor)> history)
-        {
-            if (history.Count == HistoryLimit) history.RemoveAt(0);
-            history.Add((_buffer, _cursor, _selStart));
-        }
-
         private void RestoreEdit(bool redo)
         {
-            var source = redo ? _redo : _undo;
+            var source = redo ? document.History.Redo : document.History.Undo;
             if (source.Count == 0) return;
-            Push(redo ? _undo : _redo);
+            document.Push(!redo);
             (_buffer, _cursor, _selStart) = source[source.Count - 1];
             source.RemoveAt(source.Count - 1);
             EndGrouping();
@@ -476,8 +473,8 @@ namespace NodeUI.Widgets
         private void ClearHistory()
         {
             EndGrouping();
-            _undo.Clear();
-            _redo.Clear();
+            document.History.Undo.Clear();
+            document.History.Redo.Clear();
         }
 
         public void SelectAll()
@@ -509,12 +506,7 @@ namespace NodeUI.Widgets
         private EditTextLayout LayoutFor(string text)
         {
             int width = _readOnly ? Host.ReviewLength() : 0;
-            if (_layout?.Text != text || _layout.Width != width)
-            {
-                _layout = new EditTextLayout(text, width);
-                ResetMovement();
-            }
-            return _layout;
+            return document.Layout(text, width, ResetMovement);
         }
 
         private void ResetMovement() => (_lineHint, _preferredColumn) = (null, null);
@@ -671,6 +663,7 @@ namespace NodeUI.Widgets
                 },
             });
 
+            BindEdit("Newline", Key.Enter, true, false, "action.newline", () => InsertText("\n"), write: true, repeat: false, multiline: true);
             BindEdit("DeleteBack", Key.Backspace, false, false, "action.delete_back",
                 () => Delete(Layout.Previous(_cursor), _cursor, ChangeKind.Backspace), write: true);
             BindEdit("DeleteWordBack", Key.Backspace, false, true, "action.delete_word_back",
