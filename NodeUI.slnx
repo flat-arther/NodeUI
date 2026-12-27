@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/NodeUI.csproj" />
+  <Project Path="tests/Checks.csproj" />
+</Solution>

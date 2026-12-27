@@ -1,5 +1,41 @@
 # NodeUI
 
-Headless keyboard and screen reader UI for .NET Standard 2.0 and .NET 10. See [architecture](docs/architecture.md).
+A headless, keyboard-navigable UI for .NET Standard 2.0 and .NET 10. The library has no game or screen reader dependency. It originated in the Inkbound Access widget framework.
 
-Build with dotnet build src. Run dotnet run --project tests and dotnet publish tests -c Release -r win-x64, then run the published Checks executable.
+```csharp
+using NodeUI;
+using NodeUI.Widgets;
+
+using var ui = new UIManager { Output = Console.WriteLine };
+ui.Start();
+var settings = new Tree("settings") { Label = "Settings" };
+var audio = settings.Add(new Checkbox("audio") { Label = "Audio", RawValue = true });
+audio.AddChild(new Slider("volume") { Label = "Volume" });
+audio.ValueChanging += (_, e) => Console.WriteLine(e.Name);
+ui.Add(settings);
+ui.BeginTick();
+ui.EndTick();
+ui.ProcessKey(Key.RightArrow);
+ui.ProcessKey(Key.RightArrow, InputPhase.Release);
+ui.BeginTick();
+ui.EndTick();
+```
+
+Call the manager on one thread. A turn runs pending callbacks and coalesces announcements.
+Use the host event loop or pump turns after input and external notifications. No timer is required to detect changes.
+See [architecture](docs/architecture.md) for ownership and verification.
+
+## Verification
+
+Run these commands from the checkout with a .NET 10 or newer SDK.
+
+```powershell
+dotnet build src
+dotnet run --project tests
+dotnet run --project tests -p:TestStandard=true
+$env:Path = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer;$env:Path"
+dotnet publish tests -c Release -r win-x64
+./tests/bin/Release/net10.0/win-x64/publish/Checks.exe
+```
+
+The second run loads the .NET Standard binary on the modern runtime. Native publishing on Windows needs the MSVC C++ tools and Windows SDK. Publish the consumer, which roots the features it uses.

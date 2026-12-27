@@ -7,3 +7,39 @@ Use events to signal changes and read external predicates on demand on the ownin
 Role, checked state, availability, selection, expansion, description and value are independent. Inline branches participate in traversal. Submenus own a local scope. Specialized controls own their private children. Hosts supply output, localization, keyboard translation, composition, clipboard and logging. No runtime code generation or engine references.
 
 Regression checks exercise mounted widgets through dispatch and recorded output, including cancellation, replacement, result counts, same-focus searches, navigation and teardown. Exercise both framework targets and publish a real native consumer. Track virtualization, selection, editing, async lifetime, live regions and diagnostics alongside ordinary controls.
+
+## Consumer guide
+
+Use stable widget IDs within a manager. Assign FocusKey when a logical row can change instance
+or move. Use unique keys in the subtree being restored. DataKey can carry a separate business
+identity. SyncChildren validates its input keys, updates retained instances and removes stale
+children. Batch groups mutations for focus repair. It does not roll back host side effects.
+
+Use a Panel for Tab traversal, a ListWidget for sequential navigation, a Tree for structural
+navigation, and a Menu for local submenus. Item is a generic entry. Set ExpansionMode to override
+ChildExpansion. Right expands inline and a second Right enters. Submenus enter on the first Right.
+Left returns, and Escape closes a submenu. Space toggles a checkbox independently. Sliders and
+editors retain their own arrow bindings. Use ChildrenProvider for synchronous lazy children.
+VirtualList materializes one page. Default typeahead covers mounted items. Provide external
+search and GoTo for an unmaterialized data set. Grids and tables have specialized providers.
+
+BeforeAction and AfterAction observe operations on the target and ancestors. PreviewAction runs
+from root to parent. Cancel prevents an intentional operation. StopPropagation ends routing.
+Command events surround bound handlers, including a handler which decides to pass input through.
+Value and activation completion is deferred for mounted widgets and immediate for detached
+widgets. Focus repair after removal cannot be vetoed. OnFocus and other On-prefixed sources
+retain the original ordered subscription API for existing applications. Their Before focus
+phase is an entry notification. Use FocusChanging to veto an intentional move.
+
+Host supplies shared application defaults for localization, input, output and clipboard integration.
+Set defaults before creating a manager. Each manager has its own roots, focus, history, search and
+Output. The legacy Instance property points to the latest manager. Use explicit manager references
+when hosting multiple interfaces. Dispatch directly for separate input streams. Subscribe to
+Announced to mirror output to braille or a diagnostic transcript. Use Inspect for structural data.
+Set HistoryLimit to enable Back. A LiveRegion suppresses unchanged messages within a mount.
+
+For external state, use Dynamic getters and call Refresh from host notifications. Use MountLifetime
+to cancel asynchronous work on detach. Marshal completion to the owning thread and recheck the token
+before applying results. Use Busy and per-action availability while waiting. External transactions
+remain host-owned. Generic widget code uses explicit delegates and named localization arguments.
+The inherited source has nullable warning regions. New APIs use nullable annotations.

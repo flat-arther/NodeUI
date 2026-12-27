@@ -99,3 +99,47 @@ ui.ProcessKey(Key.Space, repeat: true);
 ui.ProcessKey(Key.Space, InputPhase.Release);
 Check(silenced == 1, "one silence per bound press");
 Flush();
+
+ui.HistoryLimit = 5;
+ui.Focus(other);
+Check(ui.Back() && box.IsFocused, "focus history");
+Check(ui.Inspect().Single(x => x.Focused).Id == box.Id, "diagnostic snapshot");
+var region = new LiveRegion(box);
+Check(region.Publish("Done") && !region.Publish("Done"), "live region suppresses unchanged messages");
+var standalone = new Item("independent");
+int activations = 0;
+standalone.Activated += (_,_) => activations++;
+standalone.Activate();
+Check(activations == 1, "detached completion independent of ambient manager");
+var sync = new ListWidget("sync");
+void Sync(params string[] keys) => sync.SyncChildren(keys, x => x, x => new Button(x), (w,x) => w.Label = x);
+Sync("one","two","three");
+ui.Add(sync, focusKey: "two");
+var original = ui.FocusedWidget;
+Sync("three","two","four");
+Check(ui.FocusedWidget == original && sync.Children[1] == original, "keyed refresh preserves instance");
+var rng = new Random(42);
+for (int i=0; i<200; ++i)
+{
+    var keys = Enumerable.Range(0, 10).OrderBy(_ => rng.Next()).Take(rng.Next(1,10)).Select(n => n.ToString()).ToArray();
+    Sync(keys);
+    Press(i % 2 == 0 ? Key.UpArrow : Key.DownArrow);
+    if (ui.FocusedWidget == null || ui.FocusedWidget.IsHidden() || !sync.Children.Contains(ui.FocusedWidget))
+        throw new Exception("Invalid focus at iteration " + i);
+}
+Check(true, "200 randomized refresh/navigation sequences");
+for (int i=0; i<30; i++) Flush();
+long start = GC.GetAllocatedBytesForCurrentThread();
+for (int i=0; i<10000; i++) Flush();
+long allocated = GC.GetAllocatedBytesForCurrentThread() - start;
+Check(allocated == 0, $"idle allocations over 10,000 ticks = {allocated} bytes");
+var clock = System.Diagnostics.Stopwatch.StartNew();
+for (int i=0; i<1000; i++) Press(Key.DownArrow);
+Console.WriteLine($"1,000 navigation gestures in {clock.ElapsedMilliseconds} ms");
+ui.Remove("sync");
+ui.Focus(box);
+list.Searching += block;
+Type("m");
+Check(ui.SearchQuery == "" && box.IsFocused, "cancel search before query mutation");
+list.Searching -= block;
+ui.Dispose();

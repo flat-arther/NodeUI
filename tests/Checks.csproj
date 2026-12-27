@@ -7,5 +7,10 @@
     <PublishAot>true</PublishAot>
     <TrimmerSingleWarn>false</TrimmerSingleWarn>
   </PropertyGroup>
-  <ItemGroup><ProjectReference Include="../src/NodeUI.csproj" /></ItemGroup>
+  <ItemGroup Condition="'$(TestStandard)' != 'true'">
+    <ProjectReference Include="../src/NodeUI.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TestStandard)' == 'true'">
+    <Reference Include="NodeUI" HintPath="../src/bin/$(Configuration)/netstandard2.0/NodeUI.dll" />
+  </ItemGroup>
 </Project>

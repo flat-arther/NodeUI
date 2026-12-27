@@ -57,7 +57,7 @@ public partial class Widget : IExpandable
             {
                 var rows = GetVisibleChildren();
                 if (rows.Count == 0) return false;
-                int i = rows.ToList().IndexOf(GetFocusedChild());
+                int i = rows.IndexOf(GetFocusedChild());
                 return Manager.SetFocus(rows[(i + delta + rows.Count) % rows.Count]);
             }
             KeyAction(Key.UpArrow, "action.previous_item", Local, () => Step(-1));
@@ -136,6 +136,7 @@ public partial class Widget : IExpandable
                 }
                 if (!silent)
                 {
+                    Manager?.TypeToFind.ClearForAction();
                     Route(action, false);
                     Emit(value ? OnExpanded : OnCollapsed, new WidgetEvent());
                     if (announce && !movesFocus) Announce(SpeechElement.State);
@@ -150,4 +151,3 @@ public partial class Widget : IExpandable
         public bool Expand(bool silent = false, bool skipAnnouncement = false) => SetExpanded(true, silent, !skipAnnouncement);
         public bool Collapse(bool silent = false, bool skipAnnouncement = false) => SetExpanded(false, silent, !skipAnnouncement);
     }
-
