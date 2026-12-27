@@ -78,6 +78,8 @@ namespace NodeUI
         private EventSource<FocusChangedEvent> _focusChanged;
         private EventSource<WidgetEvent> _started, _stopped, _destroyedEvent;
 
+        public Verbosity Verbosity { get; set; } = Verbosity.Standard;
+        public Func<AccessibleNode,string> ContextHint { get; set; }
         public UIOptions Options { get; }
         public static UIManager Instance { get; private set; }
 
@@ -100,10 +102,10 @@ namespace NodeUI
                 Action = e => { e.Prevent(); ReadPath(); } });
             TypeToFind = new TypeToFind(this);
             RegisterAction(new UIAction { Id = "Search.Clear", Global = true, AllowRepeat = false,
-                Description = "modsettings.search_clear", When = e => TypeToFind.HasQuery,
+                Description = "search.clear", When = e => TypeToFind.HasQuery,
                 Action = e => { TypeToFind.ClearActive(); e.Prevent(); } });
             RegisterAction(new UIAction { Id = "Search.Backspace", Global = true,
-                Description = "modsettings.search_backspace", When = e => TypeToFind.HasQuery,
+                Description = "search.backspace", When = e => TypeToFind.HasQuery,
                 Action = e => { TypeToFind.BackspaceActive(); e.Prevent(); } });
         }
 
@@ -462,6 +464,7 @@ namespace NodeUI
             if (Running) Services.SetImeTarget(null);
             Clear();
             _history.Clear();
+            regions.Clear();
             Running = false;
             ReleaseResources(true);
             Emit(_stopped, new WidgetEvent());
@@ -743,6 +746,7 @@ namespace NodeUI
                     target = child;
                 }
             }
+            FlushRegions();
             var announcement = _focusAnnouncement;
             bool preserve = announcement != null && announcement.Root == root.Root && matched
                 && announcement.Key == target.EffectiveFocusKey;
@@ -807,6 +811,7 @@ namespace NodeUI
             // needed when there is work whose callbacks can mutate the pending queue.
             if (_completions.Count > 0) RunCompletions();
 
+            FlushRegions();
             var announcement = _focusAnnouncement;
             if (announcement == null || announcement.Tick > _completionTick) return;
             if (announcement.Revision != _focusRevision || !PathValid(_currentPath))
@@ -892,6 +897,16 @@ namespace NodeUI
         private bool SpeakPath(IReadOnlyList<Widget> path, int divergence)
         {
             var parts = BuildAnnouncement(path, divergence);
+            if (path.Count > 0 && (Services.Braille != null || Verbosity == Verbosity.Detailed && ContextHint != null))
+            {
+                var snapshot = new AccessibleNode(path[path.Count - 1]);
+                Services.Braille?.Invoke(Services.FormatBraille?.Invoke(snapshot) ?? string.Join("\n", parts));
+                if (Verbosity == Verbosity.Detailed && ContextHint != null)
+                {
+                    var hint = ContextHint(snapshot);
+                    if (!string.IsNullOrEmpty(hint)) parts.Add(hint);
+                }
+            }
             foreach (var node in path)
                 if (node is Widgets.CollectionContainer collection && collection.PagingEnabled)
                     collection.LastSpokenPage = collection.CurrentPage;

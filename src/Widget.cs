@@ -624,6 +624,7 @@ namespace NodeUI
             var order = elements != null && elements.Count > 0 ? elements : GetSpeechOrder();
             foreach (var element in order)
             {
+                if (Manager?.Verbosity == Verbosity.Minimal && element is SpeechElement.Description or SpeechElement.Position or SpeechElement.Shortcut) continue;
                 if (!Speech.Speaks(element) || (Manager != null && !Manager.Speech.Speaks(element)) || !Services.Allows(element, Role)) continue;
                 var text = info.Get(element);
                 if (!string.IsNullOrEmpty(text)) parts.Add(text);

@@ -15,12 +15,12 @@ namespace NodeUI.Widgets
         {
             ExpansionMode = ExpansionMode.None;
             if (navigation) BindNavigation();
-            RegisterAction(new UIAction { Id = "SearchBackspace", Description = "modsettings.search_backspace", Group = ActionGroups.Standard,
+            RegisterAction(new UIAction { Id = "SearchBackspace", Description = "search.backspace", Group = ActionGroups.Standard,
                 When = e => Manager?.TypeToFind.Active(this) == true,
                 Action = e => { if (Manager?.TypeToFind.Backspace(this) == true) e.Prevent(); } });
             RegisterAction(new UIAction { Id = "SearchClear", AllowRepeat = false,
                 When = e => Manager?.TypeToFind.Active(this) == true,
-                Description = "modsettings.search_clear", Group = ActionGroups.Standard, Action = e => { if (Manager?.TypeToFind.Clear(this) == true) e.Prevent(); } });
+                Description = "search.clear", Group = ActionGroups.Standard, Action = e => { if (Manager?.TypeToFind.Clear(this) == true) e.Prevent(); } });
         }
 
         public virtual bool OnCharInput(string text) => Manager?.TypeToFind.Append(this, text) == true;
