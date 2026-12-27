@@ -58,6 +58,13 @@ namespace NodeUI.Widgets
                 if (e.Direction == FocusDirection.Enter) OnFocusEnter();
                 else OnFocusLeave(e.OpensHelp);
             });
+            OnDestroying.Subscribe(_ =>
+            {
+                StopValidation();
+                document.Clear();
+                _composition = "";
+                Conceal();
+            });
             OnUnmounted.Subscribe(e =>
             {
                 StopValidation();
@@ -130,7 +137,7 @@ namespace NodeUI.Widgets
             set => _multiline = value;
         }
 
-        public bool PasswordMask { get; set; }
+        public bool PasswordMask { get => Sensitive; set => Sensitive = value; }
 
         /// <summary>Every buffer change also becomes the committed text, without commit events.</summary>
         public bool CommitOnBufferChanged { get; set; }
@@ -161,9 +168,9 @@ namespace NodeUI.Widgets
         /// <summary>What the cursor is on: the selection if any, otherwise the current line.</summary>
         public override string GetValue()
         {
-            if (Value.IsSet) return base.GetValue();
+            if (!Sensitive && Value.IsSet) return base.GetValue();
             var buffer = _active ? _buffer : _value;
-            if (buffer == "") return "";
+            if (buffer == "") return Placeholder;
             string text;
             if (_active && SelectionRange() is (int a, int b))
                 text = buffer.Substring(a, b - a);
@@ -188,7 +195,7 @@ namespace NodeUI.Widgets
         }
 
         internal string Mask(string text) =>
-            PasswordMask && !string.IsNullOrEmpty(text) ? new string('*', text.Length) : text ?? "";
+            PasswordMask && !string.IsNullOrEmpty(text) ? new string(MaskCharacter, AnnouncePasswordLength ? Measure(text) : 1) : text ?? "";
 
         private void Say(string text) => Deliver(text);
 
@@ -230,7 +237,7 @@ namespace NodeUI.Widgets
             var label = GetLabel();
             if (_selStart != null)
             {
-                if (_buffer.Length > SpeakLimit)
+                if ((!Sensitive || AnnouncePasswordLength) && _buffer.Length > SpeakLimit)
                 {
                     Say(Host.T("edit.activate_selected_count", ("label", label), ("count", _buffer.Length)));
                     return;
@@ -304,6 +311,7 @@ namespace NodeUI.Widgets
         // Leaving mid-edit would strand the buffer, so it is cancelled; AlwaysEdit boxes keep their text live.
         private void OnFocusLeave(bool opensHelp)
         {
+            Conceal();
             if (opensHelp && _active) { _suspended = true; return; }
             EndGrouping();
             if (_active && !_alwaysEdit) { if (ValidateOnFocusLeave) Commit(); else Cancel(); }
@@ -336,7 +344,7 @@ namespace NodeUI.Widgets
             if (!_active) return false;
             if (_readOnly || !IsEnabled()) return true;
             ReplaceSelection(text, ChangeKind.Typing,
-                accepted => Say(PasswordMask ? "*" : SpeakableChar(accepted)));
+                EchoInput);
             return true;
         }
 
@@ -421,7 +429,7 @@ namespace NodeUI.Widgets
             }
             if (end <= start) return;
             ApplyEdit(_buffer.Remove(start, end - start), start, kind,
-                _buffer.Substring(start, end - start), deleted => Say(Mask(SpeakableChar(deleted))), start, end, kind.ToString());
+                _buffer.Substring(start, end - start), deleted => { if (Feedback.SpeakDeletion) Say(Mask(SpeakableChar(deleted))); }, start, end, kind.ToString());
         }
 
         private bool ApplyEdit(string text, int cursor, ChangeKind kind, string affected, Action<string> announce,
@@ -457,6 +465,7 @@ namespace NodeUI.Widgets
             if (changed)
             {
                 FireTextChanged();
+                CheckRemaining(edit.Previous);
                 TextChanged?.Invoke(this, edit);
                 if (ValidateWhileTyping) Validate();
             }
@@ -502,8 +511,8 @@ namespace NodeUI.Widgets
 
         // Selection announcements; long spans collapse to a character count.
 
-        private string FormatSpan(string key, string text) => text.Length > SpeakLimit
-            || (text.Length > 1 && string.IsNullOrWhiteSpace(text))
+        private string FormatSpan(string key, string text) => (!Sensitive || AnnouncePasswordLength) && (text.Length > SpeakLimit
+            || (text.Length > 1 && string.IsNullOrWhiteSpace(text)))
             ? Host.T(key + "_count", ("count", text.Length))
             : Host.T(key, ("text", Mask(SpeakableChar(text))));
 
@@ -526,6 +535,8 @@ namespace NodeUI.Widgets
         {
             var (start, end) = Layout.Line(line);
             var text = _buffer.Substring(start, end - start);
+            if (Feedback.SpeakIndentation && !Sensitive && text.Length > text.TrimStart().Length)
+                return Host.T("edit.indent", ("count", text.Length - text.TrimStart().Length), ("text", text.TrimStart()));
             return string.IsNullOrWhiteSpace(text) ? Host.T("edit.blank") : Mask(text);
         }
 
@@ -589,6 +600,7 @@ namespace NodeUI.Widgets
             var oldAnchor = _selStart;
             int anchor = oldAnchor ?? oldCursor;
             if (!SetSelection(shift ? anchor : target, target)) return;
+            if (!Feedback.SpeakNavigation) return;
             if (shift) SpeakSelectionChange(anchor, oldCursor);
             else SpeakWithDeselect(landing(), oldAnchor, oldCursor);
         }
@@ -597,6 +609,7 @@ namespace NodeUI.Widgets
         {
             ResetMovement();
             int target;
+            if (direction < 0 && Cursor == 0 || direction > 0 && Cursor == Buffer.Length) Feedback.BoundaryCue?.Invoke();
             if (!word && !shift && SelectionRange() is (int start, int end))
                 target = direction < 0 ? start : end;
             else if (word)
@@ -661,7 +674,7 @@ namespace NodeUI.Widgets
         {
             if (!AllowPaste || !NotifyEdit("Paste", true, Pasting)) return;
             if (ReplaceSelection(Host.ReadClipboard(), ChangeKind.Separate,
-                accepted => Say(FormatSpan("edit.pasted", accepted)), paste: true))
+                accepted => { if (Feedback.SpeakPaste) Say(FormatSpan("edit.pasted", accepted)); }, paste: true))
                 NotifyEdit("Paste", false, Pasted);
         }
 

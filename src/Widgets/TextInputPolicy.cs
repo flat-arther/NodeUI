@@ -140,6 +140,7 @@ public partial class EditBox
     public bool AnnounceRejections { get; set; }
     private bool Reject(string key)
     {
+        Feedback.RejectionCue?.Invoke();
         InputRejected?.Invoke(this, EventArgs.Empty);
         if (key == "edit.limit") LimitReached?.Invoke(this, EventArgs.Empty);
         if (AnnounceRejections && HasFocus) Say(Host.T(key));
