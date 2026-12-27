@@ -1,0 +1,238 @@
+# Actions and recommended inputs
+
+The host maps device input to action IDs. The keyboard examples below are suggestions for a host profile. NodeUI installs no shortcuts. A host can poll controllers or subscribe to engine input events. Deliver transitions on the UI thread.
+
+```csharp
+var actions = ui.GetAvailableActions();
+bool handled = ui.Dispatch("Next");
+ui.Dispatch("Next", ActionPhase.Repeated);
+ui.Dispatch("Next", ActionPhase.Released);
+ui.DispatchText("a");
+ui.UpdateComposition("ab");
+```
+
+Use committed text for editing and typeahead. Send IME preedit separately and clear it when composition ends. Avoid sending a consumed shortcut as text. A closed dropdown ignores printable input.
+
+Inspect each scope's `Actions` for registration order, descriptions, help and repeat policy. Use `GetAvailableActions(phase)` for live discovery. Resolve competing shortcuts in the host using the current focus path. Stop when dispatch returns true. A trapped scope consumes unhandled input. Manager actions include global path reading and active search commands.
+
+```csharp
+button.RegisterAction(new UIAction {
+    Id = "Inventory.Inspect",
+    Description = "action.inspect",
+    AllowRepeat = false,
+    Available = () => CanInspect(),
+    Action = input => { Inspect(); input.Prevent(); }
+});
+```
+
+Registration replaces an ID on the same scope. Call `RemoveAction` to unregister it. Use side-effect-free predicates for availability and context. The cancellable Command event precedes execution and the after event follows execution. Call `Prevent()` in the handler to consume the action. Set `Phase` to `ActionPhase.Released` for release actions.
+
+## Reading the reference
+
+Containers expose actions according to their navigation policy. Panels use control traversal. Lists and trees use item traversal and share paging. Horizontal lists override the direction keys. Items use Enter for activation. Buttons, radio buttons and table rows also support Space. For multiple dropdown selection, Space toggles an option and Enter confirms. Suggestion commands take priority while suggestions are visible.
+
+## UIManager
+
+| Action | Suggested input |
+| --- | --- |
+| `UI.ReadPath` | Shift+F2 |
+| `Search.Clear` | Escape |
+| `Search.Backspace` | Backspace |
+
+## Expandable widgets
+
+| Action | Suggested input |
+| --- | --- |
+| `Branch.Expand` | RightArrow |
+| `Branch.Open` | Enter |
+| `Branch.Collapse` | LeftArrow |
+| `Branch.Cancel` | Escape |
+| `Branch.Previous` | UpArrow |
+| `Branch.Next` | DownArrow |
+
+## Buttons and radio buttons
+
+| Action | Suggested input |
+| --- | --- |
+| `Activate` | Enter / Space |
+
+## Tri-state checkbox
+
+| Action | Suggested input |
+| --- | --- |
+| `Toggle` | Space |
+
+## Panels, lists and trees
+
+| Action | Suggested input |
+| --- | --- |
+| `SearchBackspace` | Backspace |
+| `SearchClear` | Escape |
+| `NextControl` | Tab |
+| `PreviousControl` | Shift+Tab |
+| `First` | Home |
+| `Last` | End |
+| `PagePrevious` | PageUp |
+| `PageNext` | PageDown |
+| `Previous` | UpArrow |
+| `Next` | DownArrow |
+
+## HorizontalList
+
+| Action | Suggested input |
+| --- | --- |
+| `Previous` | LeftArrow |
+| `Next` | RightArrow |
+
+## DataTable
+
+| Action | Suggested input |
+| --- | --- |
+| `Up` | UpArrow |
+| `Down` | DownArrow |
+| `Left` | LeftArrow |
+| `Right` | RightArrow |
+| `First` | Home |
+| `Last` | End |
+| `RowFirst` | Shift+Home |
+| `RowLast` | Shift+End |
+| `TableFirst` | Ctrl+Home |
+| `TableLast` | Ctrl+End |
+| `PreviousColumn` | Ctrl+LeftArrow |
+| `NextColumn` | Ctrl+RightArrow |
+| `Activate` | Enter / Space |
+
+## Dialog
+
+| Action | Suggested input |
+| --- | --- |
+| `Cancel` | Escape |
+| `DefaultAction` | Enter |
+| `PreviousButton` | LeftArrow |
+| `NextButton` | RightArrow |
+
+## Dropdown
+
+| Action | Suggested input |
+| --- | --- |
+| `Cancel` | Escape |
+| `Open` | Enter / Space / Alt+DownArrow |
+
+## Open dropdown and options
+
+| Action | Suggested input |
+| --- | --- |
+| `CloseOptions` | Alt+UpArrow |
+| `ToggleOption` | Space |
+
+## EditBox
+
+| Action | Suggested input |
+| --- | --- |
+| `Cancel` | Escape |
+| `Indent` | Tab |
+| `Newline` | Shift+Enter |
+| `DeleteBack` | Backspace |
+| `DeleteWordBack` | Ctrl+Backspace |
+| `DeleteForward` | Delete |
+| `DeleteWordForward` | Ctrl+Delete |
+| `CursorLeft` | LeftArrow |
+| `SelectLeft` | Shift+LeftArrow |
+| `WordLeft` | Ctrl+LeftArrow |
+| `SelectWordLeft` | Ctrl+Shift+LeftArrow |
+| `CursorRight` | RightArrow |
+| `SelectRight` | Shift+RightArrow |
+| `WordRight` | Ctrl+RightArrow |
+| `SelectWordRight` | Ctrl+Shift+RightArrow |
+| `LineStart` | Home |
+| `SelectToLineStart` | Shift+Home |
+| `LineEnd` | End |
+| `SelectToLineEnd` | Shift+End |
+| `DocumentStart` | Ctrl+Home |
+| `DocumentEnd` | Ctrl+End |
+| `SelectToDocumentStart` | Ctrl+Shift+Home |
+| `SelectToDocumentEnd` | Ctrl+Shift+End |
+| `LineUp` | UpArrow |
+| `LineDown` | DownArrow |
+| `SelectLineUp` | Shift+UpArrow |
+| `SelectLineDown` | Shift+DownArrow |
+| `ParagraphUp` | Ctrl+UpArrow |
+| `ParagraphDown` | Ctrl+DownArrow |
+| `SelectParagraphUp` | Ctrl+Shift+UpArrow |
+| `SelectParagraphDown` | Ctrl+Shift+DownArrow |
+| `Copy` | Ctrl+C |
+| `Cut` | Ctrl+X |
+| `CutDelete` | Shift+Delete |
+| `Paste` | Ctrl+V |
+| `PasteInsert` | Shift+Insert |
+| `Undo` | Ctrl+Z |
+| `Redo` | Ctrl+Y |
+| `SelectAll` | Ctrl+A |
+| `EditOrCommit` | Enter |
+
+## Grid
+
+| Action | Suggested input |
+| --- | --- |
+| `Up` | UpArrow |
+| `Down` | DownArrow |
+| `Left` | LeftArrow |
+| `Right` | RightArrow |
+| `First` | Home |
+| `Last` | End |
+| `FirstGrid` | Ctrl+Home |
+| `LastGrid` | Ctrl+End |
+| `PreviousColumn` | Ctrl+LeftArrow |
+| `NextColumn` | Ctrl+RightArrow |
+
+## List and tree selection
+
+| Action | Suggested input |
+| --- | --- |
+| `SelectToggle` | Ctrl+Space |
+| `SelectRow` | Space |
+| `SelectRows` | Ctrl+A |
+| `ExtendUp` | Shift+UpArrow |
+| `ExtendDown` | Shift+DownArrow |
+
+## TabControl
+
+| Action | Suggested input |
+| --- | --- |
+| `NextControl` | Tab |
+| `PreviousControl` | Shift+Tab |
+| `NextPage` | Ctrl+Tab |
+| `PreviousPage` | Ctrl+Shift+Tab |
+| `SelectPage.0..9` | Ctrl+Digit1..0 |
+
+## Edit box suggestions
+
+| Action | Suggested input |
+| --- | --- |
+| `action.next_suggestion` | DownArrow |
+| `action.previous_suggestion` | UpArrow |
+| `action.accept_suggestion` | Tab |
+| `action.dismiss_suggestions` | Escape |
+
+## Items and trees
+
+| Action | Suggested input |
+| --- | --- |
+| `Activate` | Enter |
+| `Expand` | RightArrow |
+| `Collapse` | LeftArrow |
+| `ToggleExpand` | Enter |
+| `FirstTree` | Ctrl+Home |
+| `LastTree` | Ctrl+End |
+
+## Sliders and checkboxes
+
+| Action | Suggested input |
+| --- | --- |
+| `Minimum` | Home |
+| `Maximum` | End |
+| `Decrease` | LeftArrow |
+| `Increase` | RightArrow |
+| `PageDecrease` | PageDown |
+| `PageIncrease` | PageUp |
+| `Toggle` | Enter / Space |

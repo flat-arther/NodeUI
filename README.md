@@ -15,11 +15,13 @@ audio.ValueChanging += (_, e) => Console.WriteLine(e.Name);
 ui.Add(settings);
 ui.BeginTick();
 ui.EndTick();
-ui.ProcessKey(Key.RightArrow);
-ui.ProcessKey(Key.RightArrow, InputPhase.Release);
+ui.Dispatch("Branch.Expand");
+ui.Dispatch("Branch.Expand", ActionPhase.Released);
 ui.BeginTick();
 ui.EndTick();
 ```
+
+See [actions and recommended inputs](docs/actions.md) for host integration and per-widget defaults.
 
 Lists, trees, grids and tables support optional [pagination](docs/architecture.md#pagination). Lists and trees can load one page at a time.
 
