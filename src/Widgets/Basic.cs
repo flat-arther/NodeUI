@@ -106,6 +106,7 @@ namespace NodeUI.Widgets
         public GameView(string id = null) : base(id)
         {
             Role = "silent";
+            ExpansionMode = ExpansionMode.None;
             Label = new Dynamic<string>(() => Host.T("game_view"));
         }
 
