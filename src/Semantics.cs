@@ -1,3 +1,4 @@
+#nullable enable
 namespace NodeUI;
 
 public enum CheckState { Unchecked, Checked, Mixed }

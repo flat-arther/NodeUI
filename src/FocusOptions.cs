@@ -1,3 +1,4 @@
+#nullable enable
 namespace NodeUI;
 
 public enum AnnouncementMode { Auto, Always, Never }

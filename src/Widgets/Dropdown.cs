@@ -168,6 +168,7 @@ namespace NodeUI.Widgets
             var e = Emit(OnOpened, new ActionEvent { When = EventWhen.Before });
             if (e.Prevented || Destroyed) return false;
             IsOpen = true;
+            Manager?.TypeToFind.ClearForAction();
             int revision = ++_openRevision;
             (Manager ?? UIManager.Instance).Defer(this, () =>
             {
@@ -188,6 +189,7 @@ namespace NodeUI.Widgets
                 if (e.Prevented || Destroyed) return false;
             }
             IsOpen = false;
+            if (!silent) Manager?.TypeToFind.ClearForAction();
             var origin = _quickNavReturn;
             _quickNavReturn = null;
             int revision = ++_openRevision;

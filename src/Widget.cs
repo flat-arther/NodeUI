@@ -488,6 +488,8 @@ namespace NodeUI
         /// <summary>Emits the event at the end of the next frame, if this widget is still mounted the same way.</summary>
         protected internal void Complete<T>(EventSource<T> source, T payload, Action callback = null) where T : WidgetEvent
         {
+            if (source != null && (payload is ActionEvent || payload is ValueChangeEvent))
+                Manager?.TypeToFind.WidgetEvent(source.Name, payload);
             (Manager ?? UIManager.Instance).Defer(this, () =>
             {
                 Emit(source, payload);

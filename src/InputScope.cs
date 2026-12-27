@@ -67,7 +67,7 @@ namespace NodeUI
                 if (before.HasValue && !widget.Route(source.Name, before.Value, payload,
                     payload is ActionEvent input && input.Input != null ? ActionOrigin.Input : ActionOrigin.Programmatic)
                     && before.Value) { payload.Prevent(); return payload; }
-                if (before != true) widget.Manager?.TypeToFind.WidgetEvent(source.Name, payload);
+                if (before == null || source.Name == "TextChange") widget.Manager?.TypeToFind.WidgetEvent(source.Name, payload);
             }
             if (source == null || (Destroyed && !AllowAfterDestroy(source))) return payload;
             return source.Throw(payload);
