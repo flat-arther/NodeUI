@@ -46,3 +46,23 @@ EventHandler<OperationEvent> block = (_, e) => e.Cancel();
 other.FocusChanging += block;
 Check(!ui.Focus(other) && box.IsFocused, "focus veto");
 other.FocusChanging -= block;
+
+void Press(Key key) {
+    ui.Dispatch(new InputEvent { Key = key });
+    ui.Dispatch(new InputEvent { Key = key, Phase = InputPhase.Release });
+    Flush();
+}
+var detail = box.AddChild(new Item("detail") { Label = "Bass" });
+Press(Key.RightArrow);
+Check(box.Expanded && box.GetState().Contains("value.expanded") && !detail.IsHidden(), "inline checkbox");
+Press(Key.Space);
+Check(box.Expanded && box.IsChecked, "activation independent of expansion");
+Press(Key.DownArrow);
+Check(detail.IsFocused, "inline child in list");
+Press(Key.LeftArrow);
+Check(box.IsFocused && !box.Expanded, "one focus repair on collapse");
+box.ExpansionMode = ExpansionMode.Submenu;
+Press(Key.RightArrow);
+Check(detail.IsFocused, "submenu enters");
+Press(Key.Escape);
+Check(box.IsFocused && !box.Expanded, "submenu returns");

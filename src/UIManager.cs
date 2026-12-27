@@ -709,7 +709,7 @@ namespace NodeUI
                 target = root;
                 foreach (var (_, index) in capture.Chain)
                 {
-                    if (target != root && target is IExpandable expandable && !expandable.Expanded) break;
+                    if (target != root && target is IExpandable expandable && !expandable.IsLeaf() && !expandable.Expanded) break;
                     var children = target.Children;
                     if (children.Count == 0) break;
                     var child = children[Math.Min(index, children.Count - 1)];

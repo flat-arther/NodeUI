@@ -146,13 +146,13 @@ namespace NodeUI
         private bool Choose(Widget target)
         {
             if (target.Manager != _manager || target.Root != _owner || target.IsLocallyHidden()) return false;
-            (target as TreeItem)?.ClearDescent();
+            if (target.Expanded) target.ClearDescent();
             return _manager.SetFocus(target, exact: true);
         }
 
         private static void ClearTreeDescent(Container scope)
         {
-            if (scope is Tree) foreach (var node in scope.Walk().OfType<TreeItem>()) node.ClearDescent();
+            if (scope is Tree) foreach (var node in scope.Walk().Where(w => w.Expanded)) node.ClearDescent();
         }
 
         private static void NoMatch() => Host.Say(Host.T("modsettings.search_no_match"));

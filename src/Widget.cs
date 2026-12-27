@@ -368,6 +368,7 @@ namespace NodeUI
         public T AddChild<T>(T child, int index = -1) where T : Widget
         {
             var incoming = CheckChild(child);
+            BindBranch();
             if (index < 0) index = _children.Count;
             if (index > _children.Count) throw new ArgumentOutOfRangeException(nameof(index));
             var manager = Manager;
@@ -535,7 +536,7 @@ namespace NodeUI
             return Parent != null && (Parent.IsHidden() || !Parent.IsChildVisible(this));
         }
 
-        public virtual bool IsChildVisible(Widget child) => true;
+        public virtual bool IsChildVisible(Widget child) => EffectiveExpansion == ExpansionMode.None || Expanded;
         public virtual Widget GetDefaultChild() => null;
 
         /// <summary>Child to descend into when focus enters moving in <paramref name="direction"/> (1, -1, or 0).</summary>
