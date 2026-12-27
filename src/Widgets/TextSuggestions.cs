@@ -32,7 +32,7 @@ public sealed class TextSuggestions
 
 public partial class EditBox
 {
-    public TextSuggestions Suggestions { get; set; }
+    public TextSuggestions? Suggestions { get; set; }
     private CancellationTokenSource lookup;
     private string[] matches = Array.Empty<string>();
     private int choice;

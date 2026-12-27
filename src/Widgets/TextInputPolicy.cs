@@ -38,7 +38,7 @@ public partial class EditBox
     private static int Words(string s) => s.Split((char[])null, StringSplitOptions.RemoveEmptyEntries).Length;
     private int Measure(string s) => LengthUnit switch
     {
-        TextLengthUnit.Graphemes => StringInfo.ParseCombiningCharacters(s).Length,
+        TextLengthUnit.Graphemes => EditTextLayout.CharacterStarts(s).Length - 1,
         TextLengthUnit.Scalars => s.Count(c => !char.IsLowSurrogate(c)),
         TextLengthUnit.Utf8Bytes => Encoding.UTF8.GetByteCount(s),
         _ => s.Length
@@ -47,6 +47,7 @@ public partial class EditBox
     private bool Allows(string s, int i)
     {
         char c = s[i];
+        if (Mode == EditMode.Normal && AllowedCharacters == null && ProhibitedCharacters.Length == 0 && Whitespace != TextWhitespace.Disallow) return true;
         string unit = s.Substring(i, char.IsSurrogatePair(s, i) ? 2 : 1);
         if (ProhibitedCharacters.Contains(unit) || (Whitespace == TextWhitespace.Disallow && char.IsWhiteSpace(c))) return false;
         if (AdditionalCharacters.Contains(unit)) return true;

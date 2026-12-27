@@ -30,7 +30,7 @@ namespace NodeUI.Widgets
             AddLines(start, text.Length);
         }
 
-        private static int[] CharacterStarts(string text)
+        internal static int[] CharacterStarts(string text)
         {
             // Older Unity runtimes can split emoji sequences even when StringInfo handles accents.
             var starts = new List<int>();

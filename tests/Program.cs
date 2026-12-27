@@ -270,6 +270,7 @@ void Chord(Key key, bool shift = false, bool ctrl = false)
 }
 Type("hello");
 Chord(Key.Enter, shift:true);
+Type("\r");
 Check(editor.Buffer == "hello\n" && editor.Text == "", "Shift Enter inserts one newline without commit");
 Chord(Key.Z,ctrl:true);
 Check(editor.Buffer == "hello", "undo newline");

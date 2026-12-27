@@ -116,9 +116,11 @@ public partial class EditBox
 
     private bool FinishValidation(string text, ValidationResult result, bool commit)
     {
+        var snapshot = Buffer;
+        if (!result.Valid || !LastValidation.Valid) ValidationError = result.Message ?? "";
         LastValidation = result;
-        ValidationError = result.Message ?? "";
         NotifyEdit("Validate", false, Validated, result);
+        if (Destroyed || snapshot != Buffer) return false;
         if (!result.Valid)
         {
             NotifyEdit("ValidationFailed", false, ValidationFailed, result);

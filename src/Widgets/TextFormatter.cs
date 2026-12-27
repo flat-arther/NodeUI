@@ -59,7 +59,7 @@ public sealed class TextMask
 
 public partial class EditBox
 {
-    public TextMask InputMask { get; set; }
+    public TextMask? InputMask { get; set; }
     public string NumericFormat { get; set; }
     public Func<string,string> Formatter { get; set; }
     public string FormattedText => Sensitive ? Mask(Buffer) : FormatText(Buffer);

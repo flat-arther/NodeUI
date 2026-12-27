@@ -258,15 +258,17 @@ namespace NodeUI.Widgets
 
         public bool Commit()
         {
+            if (IsValidating) StopValidation();
             if (!NotifyEdit("Commit", true, Committing)) return false;
             return ValidateText(Whitespace == TextWhitespace.TrimOnCommit ? Buffer.Trim() : Buffer, true);
         }
 
         private bool CommitValidated(string text)
         {
+            var snapshot = Buffer;
             var old = _value;
             var e = Emit(OnValueChange, new ValueChangeEvent { When = EventWhen.Before, OldValue = old, Value = text });
-            if (e.Prevented || Destroyed) return false;
+            if (e.Prevented || Destroyed || Buffer != snapshot) return false;
             if (!_alwaysEdit) _active = false;
             _selStart = null;
             ResetMovement();
@@ -330,6 +332,7 @@ namespace NodeUI.Widgets
         private void FireTextChanged()
         {
             StopValidation();
+            if (LastValidation.Valid == false) { LastValidation = new(); ValidationError = ""; }
             if (!_readOnly) Manager?.TypeToFind.ClearForAction();
             if (CommitOnBufferChanged) _value = _buffer;
             Emit(OnTextChange, new ValueChangeEvent { When = EventWhen.After, Value = _buffer });
@@ -350,7 +353,7 @@ namespace NodeUI.Widgets
         public bool OnCharInput(string text)
         {
             if (!_active) return false;
-            if (_readOnly || !IsEnabled()) return true;
+            if (_readOnly || !IsEnabled() || text == "\r" || text == "\n" || text == "\r\n") return true;
             ReplaceSelection(text, ChangeKind.Typing,
                 EchoInput);
             return true;
@@ -462,12 +465,15 @@ namespace NodeUI.Widgets
             if (edit.Proposed != text)
             {
                 text = Normalize(edit.Proposed);
-                cursor = Math.Min(text.Length, cursor);
+                cursor = Math.Max(0, Math.Min(text.Length, text.Length - (edit.Previous.Length - end)));
+                edit.Proposed = text;
+                affected = text.Substring(Math.Min(start,cursor),Math.Max(0,cursor-start));
+                edit.Inserted = affected;
                 if (!Multiline && text.Contains("\n")) return Reject("edit.invalid");
                 for (int i = 0; i < text.Length; i += char.IsSurrogatePair(text,i) ? 2 : 1)
                     if (!Allows(text,i)) return Reject("edit.invalid");
             }
-            if (!AcceptEdit(text)) return false;
+            if (!AcceptEdit(text) || Destroyed || Buffer != edit.Previous) return false;
             bool changed = _buffer != text;
             if (changed)
             {
@@ -499,6 +505,10 @@ namespace NodeUI.Widgets
             if (source.Count == 0) return;
             string name = redo ? "Redo" : "Undo";
             if (!NotifyEdit(name, true, redo ? Redoing : Undoing)) return;
+            var edit = new TextEditEvent { Previous = Buffer, Proposed = source[source.Count-1].Text,
+                Inserted = source[source.Count-1].Text, Range = new TextSelection(0,Buffer.Length), Origin = name };
+            TextChanging?.Invoke(this, edit);
+            if (edit.Cancel || Destroyed || Buffer != edit.Previous || source.Count == 0 || edit.Proposed != source[source.Count-1].Text) return;
             document.Push(!redo);
             (_buffer, _cursor, _selStart) = source[source.Count - 1];
             source.RemoveAt(source.Count - 1);
@@ -506,6 +516,9 @@ namespace NodeUI.Widgets
             ResetMovement();
             Say(Host.T(redo ? "edit.redone" : "edit.undone"));
             FireTextChanged();
+            TextChanged?.Invoke(this, edit);
+            if (ValidateWhileTyping) Validate();
+            RefreshSuggestions();
             NotifyEdit(name, false, redo ? Redone : Undone);
         }
 
