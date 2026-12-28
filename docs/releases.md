@@ -1,5 +1,11 @@
 # Release and migration
 
+## 0.9.0-preview.2
+
+Manual edit completions now use a focused list. Next and Previous navigate
+the rows. AcceptSuggestion replaces the completion range without committing.
+DismissSuggestions returns to the editor without changing the draft.
+
 ## 0.9.0-preview.1
 
 This MIT preview targets .NET Standard 2.0 and .NET 10. The latter runs

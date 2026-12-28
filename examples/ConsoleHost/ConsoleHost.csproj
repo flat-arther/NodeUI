@@ -8,6 +8,6 @@
     <RestorePackagesPath>$(MSBuildThisFileDirectory)../../artifacts/sample-packages</RestorePackagesPath>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="NodeUI" Version="[0.9.0-preview.1]" />
+    <PackageReference Include="NodeUI" Version="[0.9.0-preview.2]" />
   </ItemGroup>
 </Project>

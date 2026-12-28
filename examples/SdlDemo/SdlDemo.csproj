@@ -10,7 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../../LICENSE" Link="NodeUI.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
-    <PackageReference Include="NodeUI" Version="[0.9.0-preview.1]" />
+    <PackageReference Include="NodeUI" Version="[0.9.0-preview.2]" />
     <PackageReference Include="SDL3-CS" Version="3.4.20" />
     <None Include="../../third_party/prism/prism.dll" Link="prism.dll" CopyToOutputDirectory="PreserveNewest" Condition="$([MSBuild]::IsOSPlatform('Windows'))" />
     <None Include="../../third_party/prism/LICENSES/**/*" Link="LICENSES/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

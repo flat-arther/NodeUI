@@ -91,3 +91,11 @@ Results are applied on the UI thread. Use RefreshSuggestions for an explicit ref
 Run the tests project on both targets and publish its native executable. The editor cases cover
 newline dispatch, history, mask formatting, Unicode limits, numeric validation, edit cancellation,
 private output, suggestions, document operations and stale async results.
+
+## Suggestion list focus
+
+OpenSuggestions mounts a temporary ListWidget under the editor. Its rows receive
+focus and ordinary list navigation, including Home and End. AcceptSuggestion
+replaces the requested range and returns focus without committing the editor.
+DismissSuggestions preserves the draft. Hosts can inspect SuggestionList while
+open and use NextSuggestion and PreviousSuggestion as navigation aliases.
