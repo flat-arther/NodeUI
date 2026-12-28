@@ -33,8 +33,8 @@ sealed partial class Planner : IDisposable
     public string Hint => UI.ActiveRoot is Dialog ? "Tab finds the buttons. Left / Right chooses, Enter confirms, Escape cancels." : UI.FocusedWidget?.Id switch
     {
         _ when Trail.SuggestionsOpen => "Up / Down to browse, Enter to accept, Escape to dismiss",
-        "trail" when Trail.IsEditing => "Ctrl+Space for suggestions, Page Up / Down for history, Enter to finish",
-        "trail" => "Enter to edit. Try typing Ce, then press Ctrl+Space.",
+        "trail" when Trail.IsEditing => "F2 for suggestions, Page Up / Down for history, Enter to finish",
+        "trail" => "Enter to edit. Try typing Ce, then press F2.",
         _ when ChoosingPace => "Type to search, Up / Down to browse, Enter to select, Escape to cancel",
         "pace" => "Enter to open pace options",
         "distance" => "Left / Right to change by 1 km, Home / End for limits",

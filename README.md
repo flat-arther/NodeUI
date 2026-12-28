@@ -42,7 +42,7 @@ dotnet pack src -c Release -o artifacts
 dotnet run --project examples/SdlDemo -c Release
 ```
 
-Press **Enter** on the trail name, type **Ce**, then press **Ctrl+Space**.
+Press **Enter** on the trail name, type **Ce**, then press **F2**.
 Use Down and Enter to accept Cedar Falls, then Enter again to commit.
 Tab to walking pace, press Enter, type **b** and press Enter to choose Brisk.
 Tab to distance and adjust with Left or Right. Tab to the lunch stop and

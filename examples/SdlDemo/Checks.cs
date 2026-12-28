@@ -37,13 +37,13 @@ static class Checks
         Expect(app.UI.FocusedWidget == app.Trail, "initial focus");
         Press(Keycode.Return);
         app.Text("Ce");
-        Press(Keycode.Space, Keymod.Ctrl);
+        Press(Keycode.F2);
         Expect(app.Trail.SuggestionsOpen && app.UI.FocusedWidget?.Parent == app.Trail.SuggestionList, "suggestions");
         Press(Keycode.Down);
         Press(Keycode.Up);
         Press(Keycode.Escape);
         Expect(app.Trail.IsEditing && app.Trail.Buffer == "Ce", "cancel suggestion");
-        Press(Keycode.Space, Keymod.Ctrl);
+        Press(Keycode.F2);
         Press(Keycode.Down);
         Press(Keycode.Return);
         Press(Keycode.Return);

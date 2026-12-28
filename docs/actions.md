@@ -212,7 +212,7 @@ Containers expose actions according to their navigation policy. Panels use contr
 
 ## Edit box suggestions
 
-Ctrl+Space opens a focused list. Up and Down use ordinary list navigation.
+F2 opens a focused list. Up and Down use ordinary list navigation.
 Home and End jump to the first and last results. Enter accepts without submitting
 and Escape returns to the unchanged draft. Page Up and Page Down recall history
 while editing with the list closed.
@@ -222,7 +222,7 @@ while editing with the list closed.
 | --- | --- |
 | `NextSuggestion` | DownArrow |
 | `PreviousSuggestion` | UpArrow |
-| `OpenSuggestions` | Ctrl+Space |
+| `OpenSuggestions` | F2 |
 | `AcceptSuggestion` | Enter |
 | `PreviousInput` | PageUp |
 | `NextInput` | PageDown |
