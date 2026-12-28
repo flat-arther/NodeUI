@@ -68,9 +68,9 @@ Destruction releases document references. Managed strings cannot be reliably era
 Set Suggestions to TextSuggestions with Items, Provider or AsyncProvider. Choose Prefix,
 Substring or Fuzzy matching. MinimumLength, DelayMilliseconds and HistoryLimit are configurable.
 The default Suggest mode announces the count when matches change. OpenSuggestions
-requests a list even below MinimumLength. The editor keeps focus. NextSuggestion and
+requests a list even below MinimumLength. Focus moves into the list. NextSuggestion and
 PreviousSuggestion wrap. AcceptSuggestion replaces the text without committing.
-DismissSuggestions leaves the draft intact. See [suggested inputs](actions.md).
+DismissSuggestions leaves the draft intact. See [default keyboard reference](actions.md).
 
 Use CompleteWord to replace the whitespace-delimited token at the caret or FirstWordOnly
 to restrict completion to a leading command. Choices supplies TextSuggestion objects

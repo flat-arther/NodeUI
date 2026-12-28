@@ -401,6 +401,14 @@ Check(editor.Buffer == "amber" && !editor.SuggestionsOpen, "accept suggestion");
 editor.SetText("");
 Type("a"); Press("OpenSuggestions"); Press("DismissSuggestions");
 Check(!editor.SuggestionsOpen && editor.IsEditing, "dismiss without cancelling");
+Press("OpenSuggestions");
+var interrupted = new Button("interrupt");
+ui.Add(interrupted);
+Flush();
+Check(!editor.SuggestionsOpen && editor.SuggestionList == null && ui.FocusedWidget == interrupted,
+    "closing popup does not steal external focus");
+ui.Remove(interrupted.Id);
+Flush();
 editor.SetText("");
 editor.Suggestions = new() { Items = new[] { "/help", "/hello" }, FirstWordOnly = true,
     HistoryLimit = 2, IncludeHistory = false };
