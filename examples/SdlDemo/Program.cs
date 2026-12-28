@@ -8,7 +8,7 @@ nint window = 0, renderer = 0, texture = 0;
 using var voice = new Prism();
 try
 {
-    if (!CreateWindowAndRenderer("NodeUI widget gallery | SDL3", View.Width, View.Height,
+    if (!CreateWindowAndRenderer("Trail planner | NodeUI + SDL3", View.Width, View.Height,
             check ? WindowFlags.Hidden : 0, out window, out renderer))
         throw new InvalidOperationException(GetError());
     texture = CreateTexture(renderer, PixelFormat.ARGB8888, TextureAccess.Streaming, View.Width, View.Height);
@@ -16,7 +16,7 @@ try
     using var view = new View();
     if (!check && !args.Contains("--silent")) voice.Toggle();
     using var app = new Planner(Say);
-    if (!check) Say("F4 opens the widget index. F6 changes examples. F1 for help.");
+    if (!check) Say("Tab moves between controls. F1 for help.");
     if (!StartTextInput(window)) throw new InvalidOperationException(GetError());
     void Draw()
     {
@@ -43,7 +43,7 @@ try
                 if (key == Keycode.F10) return;
                 if (key == Keycode.F1)
                 {
-                    Say(app.Hint + " F2 reads focus. F4 index. F6 next example. Shift F6 previous. F10 exits.");
+                    Say(app.Hint + " F2 reads focus. Tab moves between controls. Shift Tab goes back. F10 exits.");
                     app.Pump();
                 }
                 else if (key == Keycode.F3)

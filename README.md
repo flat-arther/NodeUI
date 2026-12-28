@@ -52,9 +52,10 @@ this session. A blank name demonstrates a cancellable activation.
 Shift+Tab moves back. Escape cancels editing or closes a popup. Page Up and
 Page Down recall committed names and restore the draft while editing.
 F1 reads context help, F2 reads the focus path and F10 exits.
-**F4** opens the searchable widget index. Type part of an example name,
-use Up or Down to browse, then Enter to visit. Escape returns to the current
-example. **F6** advances and **Shift+F6** goes back.
+The planner is one panel. Tab and Shift+Tab walk its controls in either direction.
+Use arrow keys inside lists, trees, grids and tables. The view scrolls with focus.
+The Clear saved plan button opens a modal dialog. Escape closes it and returns
+to the button.
 
 | Example | Try it |
 | --- | --- |
@@ -67,7 +68,7 @@ example. **F6** advances and **Shift+F6** goes back.
 | Data table, rows and cells | Use arrows to compare distances. |
 | Toolbar, progress bar and status region | Enter loads another quarter. Right selects Reset. |
 | Document viewer | Page Down jumps to the next heading. Follow the last link with Enter. |
-| Dialog and horizontal list | Tab to the buttons and switch with Left or Right. Escape cancels. |
+| Clear saved plan | Press Enter, then Tab to the horizontal button list. Left or Right changes the choice. Escape cancels. |
 | Container, base widget, value widget and static text | Up and Down review trailhead information. |
 | Game view | Space triggers a custom step action. |
 
@@ -79,7 +80,7 @@ Prism library on the loader path. Console and visual output work without it.
 
 The demo consumes the local NodeUI package. NuGet supplies SDL3 and SkiaSharp.
 See [Program.cs](examples/SdlDemo/Program.cs) for the SDL event loop,
-[Planner.cs](examples/SdlDemo/Planner.cs) and [Gallery.cs](examples/SdlDemo/Gallery.cs)
+[Planner.cs](examples/SdlDemo/Planner.cs) and [Controls.cs](examples/SdlDemo/Controls.cs)
 for widgets and bindings, and [View.cs](examples/SdlDemo/View.cs) for rendering.
 Append `-- --check` to run the interaction checks with SDL's dummy driver.
 They check all 32 concrete widget types and verify Windows x64 Prism exports
