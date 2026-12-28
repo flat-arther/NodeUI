@@ -3,7 +3,7 @@ using NodeUI.Widgets;
 using static NodeUI.UIActions;
 using static SDL3.SDL;
 
-sealed class Planner : IDisposable
+sealed partial class Planner : IDisposable
 {
     public readonly UIManager UI;
     public readonly EditBox Trail = new("trail")
@@ -33,7 +33,7 @@ sealed class Planner : IDisposable
     public string Summary => $"{Name}, {Distance.GetValue()}, {Pace.SelectedId} pace, {Duration}";
     public bool ChoosingPace => Pace.IsOpen;
     public int Index => ChoosingPace ? 1 : Array.IndexOf(Controls, UI.FocusedWidget);
-    public string Hint => Index switch
+    public string Hint => InGallery ? GalleryHint : Index switch
     {
         0 when Trail.SuggestionsOpen => "Up / Down to browse, Enter to accept, Escape to dismiss",
         0 when Trail.IsEditing => "Ctrl+Space for suggestions, Page Up / Down for history, Enter to finish",
@@ -64,6 +64,7 @@ sealed class Planner : IDisposable
         Controls = [Trail, Pace, Distance, Break, Save];
         var panel = new Panel("planner") { Label = "Trail planner" };
         foreach (var widget in Controls) panel.AddChild(widget);
+        BuildGallery(panel, Say);
         UI.Add(panel);
         Pump();
 
@@ -86,12 +87,13 @@ sealed class Planner : IDisposable
     }
     public void Text(string text)
     {
-        if (Trail.IsEditing || ChoosingPace) UI.DispatchText(text);
+        if (InGallery || Trail.IsEditing || ChoosingPace) UI.DispatchText(text);
         Pump();
     }
 
     public void Key(Keycode key, Keymod mods = 0, bool repeat = false)
     {
+        if (GalleryKey(key, mods, repeat)) { Pump(); return; }
         bool ctrl = (mods & Keymod.Ctrl) != 0, shift = (mods & Keymod.Shift) != 0;
         bool editing = Trail.IsEditing, choices = Trail.SuggestionsOpen;
         string? command = key switch
@@ -127,5 +129,11 @@ sealed class Planner : IDisposable
         Pump();
     }
 
-    public void Dispose() => UI.Dispose();
+    public void Dispose()
+    {
+        UI.Dispose();
+        foreach (var example in examples)
+            if (!example.Root.Destroyed) example.Root.Destroy();
+        if (!catalog.Destroyed) catalog.Destroy();
+    }
 }

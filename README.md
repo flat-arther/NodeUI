@@ -51,17 +51,39 @@ this session. A blank name demonstrates a cancellable activation.
 
 Shift+Tab moves back. Escape cancels editing or closes a popup. Page Up and
 Page Down recall committed names and restore the draft while editing.
-F1 sends context help to the console, F2 reads the focus path and F10 exits.
-On Windows, F3 toggles optional system speech. The demo starts silently.
-Announcements also appear in the window and on standard output.
+F1 reads context help, F2 reads the focus path and F10 exits.
+**F4** opens the searchable widget index. Type part of an example name,
+use Up or Down to browse, then Enter to visit. Escape returns to the current
+example. **F6** advances and **Shift+F6** goes back.
 
-The demo consumes the local NodeUI package. NuGet downloads the SDL3 bindings,
-native libraries, SkiaSharp and speech dependency separately. See
-[Program.cs](examples/SdlDemo/Program.cs) for the SDL event loop,
-[Planner.cs](examples/SdlDemo/Planner.cs) for widget construction and key
-mapping and [View.cs](examples/SdlDemo/View.cs) for drawing the SDL texture.
-Append `-- --check` to the run command to exercise the host with a hidden
-window, SDL's dummy video driver and direct calls to the input adapter.
+| Example | Try it |
+| --- | --- |
+| Planner panel | Edit a trail name, choose a pace, adjust distance and save. |
+| Radio buttons, tri-state checkbox, spin box and typed dropdown | Tab between fields. Space selects, Up and Down adjust the party size. |
+| Tree and items | Right expands the day pack. Space checks it while it stays open. |
+| List and menu items | Right opens the coastal submenu. Left returns. |
+| Tab control, tabs and pages | Ctrl+Tab switches pages. Tab enters the page. |
+| Grid | Move with arrows and set a waypoint with Enter. |
+| Data table, rows and cells | Use arrows to compare distances. |
+| Toolbar, progress bar and status region | Enter loads another quarter. Right selects Reset. |
+| Document viewer | Page Down jumps to the next heading. Follow the last link with Enter. |
+| Dialog and horizontal list | Tab to the buttons and switch with Left or Right. Escape cancels. |
+| Container, base widget, value widget and static text | Up and Down review trailhead information. |
+| Game view | Space triggers a custom step action. |
+
+[Prism](examples/SdlDemo/Prism.cs) starts automatically and sends NodeUI
+announcements to its preferred available backend. F3 toggles output. Pass
+`-- --silent` to start with it off. Windows x64 includes Prism 0.18.3 and its
+[notices](third_party/prism/NOTICE). Other platforms need a compatible native
+Prism library on the loader path. Console and visual output work without it.
+
+The demo consumes the local NodeUI package. NuGet supplies SDL3 and SkiaSharp.
+See [Program.cs](examples/SdlDemo/Program.cs) for the SDL event loop,
+[Planner.cs](examples/SdlDemo/Planner.cs) and [Gallery.cs](examples/SdlDemo/Gallery.cs)
+for widgets and bindings, and [View.cs](examples/SdlDemo/View.cs) for rendering.
+Append `-- --check` to run the interaction checks with SDL's dummy driver.
+They check all 32 concrete widget types and verify Windows x64 Prism exports
+without starting a speech backend.
 
 ## Consumption
 

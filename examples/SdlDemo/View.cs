@@ -1,4 +1,6 @@
 using SkiaSharp;
+using NodeUI;
+using NodeUI.Widgets;
 
 // SDL presents this CPU raster on demand. No rendering state lives in the widgets.
 sealed class View : IDisposable
@@ -68,12 +70,89 @@ sealed class View : IDisposable
         canvas.Restore();
     }
 
+    // Both example layouts have two columns. Table row zero contains headers.
+    void Matrix(int count, Func<int,int,Widget?> cell, Widget? focus)
+    {
+        for (int row = 0; row < count; row++)
+        for (int col = 0; col < 2; col++)
+        {
+            var item = cell(row, col);
+            if (item == null) continue;
+            bool active = item == focus;
+            int x = 42 + col * 462, y = 120 + row * 100;
+            Box(x, y, 452, 90, active ? Green : White, 12);
+            Label(item.GetLabel(), x + 25, y + 53, 21, active ? White : Ink, true, 400);
+        }
+    }
+
+    void Gallery(Planner app)
+    {
+        var root = app.UI.ActiveRoot!;
+        var focus = app.UI.FocusedWidget;
+        Label(app.Title, 42, 88, 29, Ink, true, 910);
+        if (root is Grid grid)
+        {
+            Matrix(grid.RowCount, grid.GetCell, focus);
+            return;
+        }
+        if (root is DataTable table)
+        {
+            Matrix(table.RowCount + 1, table.GetCell, focus);
+            return;
+        }
+        var rows = new List<(string title, string value, int depth, bool active)>();
+        void Add(Widget node, int depth)
+        {
+            if (node is DocumentViewer document)
+            {
+                int line = 0;
+                foreach (var text in document.Text.Split('\n'))
+                    rows.Add((text, ++line == 4 ? "Link" : "", depth, line == document.LineNumber));
+                return;
+            }
+            if (node == focus || node != root && node.GetLabel().Length != 0)
+            {
+                var state = node.GetAccessibilityState();
+                string value = node is SpinBox spin ? spin.Buffer : node.GetValue();
+                if (state.Checked is {} check) value = check.ToString();
+                if (state.Expanded is {} open) value += open ? "   Expanded" : "   Collapsed";
+                if (state.Selected == true) value += "   Selected";
+                rows.Add((node.GetLabel(), value, depth, node == focus));
+            }
+            foreach (var child in node.GetVisibleChildren()) Add(child, depth + 1);
+        }
+        Add(root, -1);
+        int first = Math.Clamp(rows.FindIndex(r => r.active) - 3, 0, Math.Max(0, rows.Count - 7));
+        for (int i = first; i < Math.Min(rows.Count, first + 7); i++)
+        {
+            var row = rows[i];
+            int y = 116 + 60 * (i-first);
+            int x = 63 + 22 * Math.Max(0, row.depth);
+            Box(42, y, 916, 54, row.active ? Green : White, 9);
+            Label(row.title, x, y+34, 18, row.active ? White : Ink, true, (row.value.Length == 0 ? 939 : 631) - x);
+            Label(row.value, 648, y+34, 17, row.active ? White : Muted, false, 290);
+        }
+    }
+
     public nint Draw(Planner app, bool speech)
     {
         Box(0, 0, Width, Height, Paper);
         Label("NODEUI    /    SDL3", 44, 38, 15, Green, true);
+
+        Label($"F3   Prism {(speech ? "on" : "off")}", 797, 41, 17, Muted);
+        if (app.InGallery) Gallery(app);
+        else DrawPlanner(app);
+        Label(app.Hint, 44, 573, 17, Green, true, 915);
+        Label(app.Announcement, 44, 608, 17, Muted, false, 907);
+        Box(0, 636, Width, 58, Ink);
+        Label("F1  Help       F2  Read focus       F4  Widget index       F6 / Shift+F6  Examples       F10  Quit", 44, 672, 17, White);
+        canvas.Flush();
+        return bitmap.GetPixels();
+    }
+
+    void DrawPlanner(Planner app)
+    {
         Label("Trail planner", 42, 88, 40, Ink, true);
-        Label(OperatingSystem.IsWindows() ? $"F3   Speech {(speech ? "on" : "off")}" : "Keyboard demo", 797, 41, 17, Muted);
         Landscape();
         Label(app.Name.Length == 0 ? "Untitled trail" : app.Name, 588, 448, 25, White, true, 340);
         Label($"{app.Distance.GetValue()}    /    {app.Pace.SelectedId}    /    {app.Duration}", 588, 491, 18, 0xffdf9e);
@@ -123,11 +202,5 @@ sealed class View : IDisposable
                 top += 48;
             }
         }
-        Label(app.Hint, 44, 573, 18, Green, true);
-        Label(app.Announcement, 44, 608, 17, Muted, false, 907);
-        Box(0, 636, Width, 58, Ink);
-        Label("Tab / Shift+Tab   Move          F1   Help          F2   Read focus          F10   Quit", 44, 672, 17, White);
-        canvas.Flush();
-        return bitmap.GetPixels();
     }
 }

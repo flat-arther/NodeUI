@@ -1,25 +1,26 @@
 using System.Runtime.InteropServices;
-using System.Speech.Synthesis;
 using static SDL3.SDL;
 
 bool check = args.Contains("--check");
 if (check) SetHint("SDL_VIDEO_DRIVER", "dummy");
 if (!Init(InitFlags.Video)) throw new InvalidOperationException(GetError());
 nint window = 0, renderer = 0, texture = 0;
-SpeechSynthesizer? voice = null;
+using var voice = new Prism();
 try
 {
-    if (!CreateWindowAndRenderer("Trail planner | NodeUI + SDL3", View.Width, View.Height,
+    if (!CreateWindowAndRenderer("NodeUI widget gallery | SDL3", View.Width, View.Height,
             check ? WindowFlags.Hidden : 0, out window, out renderer))
         throw new InvalidOperationException(GetError());
     texture = CreateTexture(renderer, PixelFormat.ARGB8888, TextureAccess.Streaming, View.Width, View.Height);
     if (texture == 0) throw new InvalidOperationException(GetError());
     using var view = new View();
+    if (!check && !args.Contains("--silent")) voice.Toggle();
     using var app = new Planner(Say);
+    if (!check) Say("F4 opens the widget index. F6 changes examples. F1 for help.");
     if (!StartTextInput(window)) throw new InvalidOperationException(GetError());
     void Draw()
     {
-        var pixels = view.Draw(app, voice != null);
+        var pixels = view.Draw(app, voice.Enabled);
         if (!UpdateTexture(texture, 0, pixels, View.Width * 4) ||
             !RenderTexture(renderer, texture, 0, 0) || !RenderPresent(renderer))
             throw new InvalidOperationException(GetError());
@@ -42,20 +43,14 @@ try
                 if (key == Keycode.F10) return;
                 if (key == Keycode.F1)
                 {
-                    Say(app.Hint + ". Tab moves. F2 reads focus. F10 exits.");
+                    Say(app.Hint + " F2 reads focus. F4 index. F6 next example. Shift F6 previous. F10 exits.");
                     app.Pump();
                 }
-                else if (key == Keycode.F3 && OperatingSystem.IsWindows())
+                else if (key == Keycode.F3)
                 {
                     if (ev.Key.Repeat) continue;
-                    if (voice == null)
-                    {
-                        voice = new SpeechSynthesizer();
-                        Say("Speech on. F1 for help.");
-                        app.UI.Refocus();
-                        app.Pump();
-                    }
-                    else { voice.Dispose(); voice = null; }
+                    voice.Toggle();
+                    if (voice.Enabled) { app.UI.Refocus(); app.Pump(); }
                 }
                 else app.Key(key, ev.Key.Mod, ev.Key.Repeat);
                 break;
@@ -72,7 +67,6 @@ try
 }
 finally
 {
-    if (OperatingSystem.IsWindows()) voice?.Dispose();
     if (texture != 0) DestroyTexture(texture);
     if (renderer != 0) DestroyRenderer(renderer);
     if (window != 0) DestroyWindow(window);
@@ -82,5 +76,5 @@ finally
 void Say(string text)
 {
     Console.WriteLine(text);
-    if (OperatingSystem.IsWindows()) voice?.SpeakAsync(text);
+    voice.Say(text);
 }

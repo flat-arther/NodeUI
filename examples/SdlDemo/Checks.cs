@@ -1,9 +1,27 @@
+using NodeUI;
+using NodeUI.Widgets;
 using static SDL3.SDL;
 
 static class Checks
 {
     public static void Run(Planner app, Action draw)
     {
+        Prism.CheckRuntime();
+        HashSet<Type> missing = [
+            typeof(Widget), typeof(ValueWidget<int>), typeof(Container), typeof(Panel),
+            typeof(Button), typeof(Checkbox), typeof(Slider), typeof(EditBox), typeof(Dropdown),
+            typeof(RadioButton), typeof(TriStateCheckbox), typeof(SpinBox), typeof(Dropdown<int>),
+            typeof(Tree), typeof(Item), typeof(ListWidget), typeof(MenuItem), typeof(TabControl),
+            typeof(Tab), typeof(TabPage), typeof(Grid), typeof(DataTable), typeof(DataTableRow),
+            typeof(DataTableCell), typeof(Toolbar), typeof(ProgressBar), typeof(StatusRegion),
+            typeof(DocumentViewer), typeof(Dialog), typeof(HorizontalList), typeof(StaticText), typeof(GameView)
+        ];
+        void Record(Widget widget)
+        {
+            missing.Remove(widget.GetType());
+            foreach (var child in widget.Children) Record(child);
+        }
+        Record(app.UI.ActiveRoot!);
         void Expect(bool ok, string label)
         {
             if (!ok || app.UI.Diagnostics.Validate().Count != 0)
@@ -12,7 +30,9 @@ static class Checks
         void Press(Keycode key, Keymod mods = 0)
         {
             app.Key(key, mods);
+            Record(app.UI.ActiveRoot!);
             draw();
+            Expect(app.UI.FocusedWidget != null, key.ToString());
         }
         Expect(app.Index == 0, "initial focus");
         Press(Keycode.Return);
@@ -58,6 +78,70 @@ static class Checks
         var previous = app.Saved;
         Press(Keycode.Return);
         Expect(app.Saved == previous && app.Announcement.Contains("before saving"), "veto empty name");
-        Console.WriteLine("PASS SDL3 trail planner");
+        Press(Keycode.F4);
+        app.Text("grid");
+        Press(Keycode.Return);
+        Expect(app.UI.ActiveRoot is NodeUI.Widgets.Grid, "catalog navigation");
+        Press(Keycode.Right);
+        Press(Keycode.Down);
+        Expect(app.UI.FocusedWidget?.Id == "Pass", "map");
+        Press(Keycode.F6);
+        Press(Keycode.Right);
+        Press(Keycode.Down);
+        Expect(app.UI.FocusedWidget?.GetLabel() == "7 km", "table cell");
+        Press(Keycode.F6);
+        Press(Keycode.Return);
+        Expect(app.Announcement == "Loading map tiles", "status");
+        Press(Keycode.F6);
+        Press(Keycode.Pagedown);
+        Press(Keycode.Down);
+        Press(Keycode.Return);
+        Expect(app.UI.ActiveRoot is NodeUI.Widgets.Grid, "document link");
+        for (int i = 0; i < 4; i++) Press(Keycode.F6);
+        Press(Keycode.Escape);
+        Expect(app.UI.ActiveRoot is NodeUI.Widgets.DocumentViewer, "dialog cancel");
+        Press(Keycode.F6);
+        Press(Keycode.Tab);
+        Press(Keycode.Right);
+        Press(Keycode.F6);
+        Press(Keycode.Down);
+        Press(Keycode.F6);
+        Press(Keycode.Space);
+        Expect(app.Announcement == "1 step", "game action");
+        Press(Keycode.F6);
+        Expect(!app.InGallery, "return to planner");
+        Press(Keycode.F6);
+        Press(Keycode.Space);
+        Press(Keycode.Tab);
+        Press(Keycode.Space);
+        Press(Keycode.Tab);
+        Press(Keycode.Space);
+        Press(Keycode.Tab);
+        Press(Keycode.Up);
+        Expect(app.UI.FocusedWidget is SpinBox { Buffer: "3" }, "spin adjustment");
+        Press(Keycode.Tab);
+        Press(Keycode.Return);
+        Press(Keycode.Down);
+        Press(Keycode.Return);
+        Expect(app.UI.FocusedWidget is Dropdown<int> { SelectedValue: 1 }, "typed choice");
+        Press(Keycode.F6);
+        Press(Keycode.Right);
+        Press(Keycode.Space);
+        Expect(app.UI.FocusedWidget is Checkbox { IsChecked: true, Expanded: true }, "checked branch");
+        Press(Keycode.Down);
+        Press(Keycode.F6);
+        Press(Keycode.Right);
+        Press(Keycode.Down);
+        Expect(app.UI.FocusedWidget?.GetLabel() == "Dune loop", "submenu");
+        Press(Keycode.Left);
+        Press(Keycode.F6);
+        Press(Keycode.Tab, Keymod.Ctrl);
+        Press(Keycode.Tab);
+        Press(Keycode.Space);
+        Expect(app.UI.FocusedWidget?.CheckedState == NodeUI.CheckState.Checked, "tab page checkbox");
+        Press(Keycode.F6, Keymod.Shift);
+        Expect(app.UI.ActiveRoot?.Id == "routes", "previous example");
+        Expect(missing.Count == 0, "missing examples " + string.Join(", ", missing.Select(t => t.Name)));
+        Console.WriteLine("PASS SDL3 trail planner and gallery");
     }
 }
