@@ -21,7 +21,7 @@ ui.BeginTick();
 ui.EndTick();
 ```
 
-See [actions and recommended inputs](docs/actions.md) for host integration and per-widget defaults.
+See [default keyboard reference](docs/actions.md) for host integration and per-widget defaults.
 
 Lists, trees, grids and tables support optional [pagination](docs/architecture.md#pagination). Lists and trees can load one page at a time.
 
@@ -51,7 +51,7 @@ this session. A blank name demonstrates a cancellable activation.
 
 Shift+Tab moves back. Escape cancels editing or closes a popup. Page Up and
 Page Down recall committed names and restore the draft while editing.
-F1 reads context help, F2 reads the focus path and F10 exits.
+F1 reads context help, Shift+F2 reads the focus path and F10 exits.
 The planner is one panel. Tab and Shift+Tab walk its controls in either direction.
 Use arrow keys inside lists, trees, grids and tables. The view scrolls with focus.
 The Clear saved plan button opens a modal dialog. Escape closes it and returns

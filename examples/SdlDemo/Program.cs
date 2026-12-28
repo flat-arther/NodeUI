@@ -43,7 +43,7 @@ try
                 if (key == Keycode.F10) return;
                 if (key == Keycode.F1)
                 {
-                    Say(app.Hint + " F2 reads focus. Tab moves between controls. Shift Tab goes back. F10 exits.");
+                    Say(app.Hint + " Shift+F2 reads focus. Tab moves between controls. Shift Tab goes back. F10 exits.");
                     app.Pump();
                 }
                 else if (key == Keycode.F3)

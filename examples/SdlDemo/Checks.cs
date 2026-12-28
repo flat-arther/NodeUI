@@ -38,7 +38,12 @@ static class Checks
         Press(Keycode.Return);
         app.Text("Ce");
         Press(Keycode.Space, Keymod.Ctrl);
-        Expect(app.Trail.SuggestionsOpen, "suggestions");
+        Expect(app.Trail.SuggestionsOpen && app.UI.FocusedWidget?.Parent == app.Trail.SuggestionList, "suggestions");
+        Press(Keycode.Down);
+        Press(Keycode.Up);
+        Press(Keycode.Escape);
+        Expect(app.Trail.IsEditing && app.Trail.Buffer == "Ce", "cancel suggestion");
+        Press(Keycode.Space, Keymod.Ctrl);
         Press(Keycode.Down);
         Press(Keycode.Return);
         Press(Keycode.Return);
@@ -46,6 +51,10 @@ static class Checks
         Press(Keycode.Tab);
         Press(Keycode.Return);
         Expect(app.Pace.IsOpen, "open");
+        Press(Keycode.Up, Keymod.Alt);
+        Expect(!app.Pace.IsOpen, "Alt+Up closes dropdown");
+        Press(Keycode.Down, Keymod.Alt);
+        Expect(app.Pace.IsOpen, "Alt+Down opens dropdown");
         app.Text("b");
         Press(Keycode.Return);
         Expect(app.Pace.SelectedId == "Brisk" && !app.Pace.IsOpen, "typeahead");

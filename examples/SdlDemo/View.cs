@@ -106,6 +106,7 @@ sealed class View : IDisposable
         }
         void Add(Widget node, int depth)
         {
+            if (node == app.Trail.SuggestionList) return; // Drawn above the draft as a popup.
             if (node is DocumentViewer document)
             {
                 int line = 0;
@@ -162,7 +163,7 @@ sealed class View : IDisposable
         Label(app.Hint, 44, 573, 17, Green, true, 915);
         Label(app.Announcement, 44, 608, 17, Muted, false, 907);
         Box(0, 636, Width, 58, Ink);
-        Label("F1  Help       F2  Read focus       Tab / Shift+Tab  Move       Arrows  Navigate       F10  Quit", 44, 672, 17, White);
+        Label("F1  Help       Shift+F2  Read focus       Tab / Shift+Tab  Move       Arrows  Navigate       F10  Quit", 44, 672, 17, White);
         canvas.Flush();
         return bitmap.GetPixels();
     }

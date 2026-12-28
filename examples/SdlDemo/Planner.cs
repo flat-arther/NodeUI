@@ -1,6 +1,5 @@
 using NodeUI;
 using NodeUI.Widgets;
-using static NodeUI.UIActions;
 using static SDL3.SDL;
 
 sealed partial class Planner : IDisposable
@@ -33,7 +32,7 @@ sealed partial class Planner : IDisposable
     public bool ChoosingPace => Pace.IsOpen;
     public string Hint => UI.ActiveRoot is Dialog ? "Tab finds the buttons. Left / Right chooses, Enter confirms, Escape cancels." : UI.FocusedWidget?.Id switch
     {
-        "trail" when Trail.SuggestionsOpen => "Up / Down to browse, Enter to accept, Escape to dismiss",
+        _ when Trail.SuggestionsOpen => "Up / Down to browse, Enter to accept, Escape to dismiss",
         "trail" when Trail.IsEditing => "Ctrl+Space for suggestions, Page Up / Down for history, Enter to finish",
         "trail" => "Enter to edit. Try typing Ce, then press Ctrl+Space.",
         _ when ChoosingPace => "Type to search, Up / Down to browse, Enter to select, Escape to cancel",
@@ -91,44 +90,56 @@ sealed partial class Planner : IDisposable
 
     public void Key(Keycode key, Keymod mods = 0, bool repeat = false)
     {
-        bool ctrl = (mods & Keymod.Ctrl) != 0, shift = (mods & Keymod.Shift) != 0;
-        bool editing = UI.FocusedWidget is EditBox { IsEditing: true }, choices = Trail.SuggestionsOpen;
-        var actions = UI.GetAvailableActions().Select(a => a.Id).ToHashSet();
-        string? Pick(params string[] ids) => ids.FirstOrDefault(actions.Contains);
-        string? command = key switch
+        if (key == Keycode.KpEnter) key = Keycode.Return;
+        var phase = repeat ? ActionPhase.Repeated : ActionPhase.Started;
+        var input = new InputEvent { Target = UI.FocusedWidget };
+        bool Match(KeyboardProfile.Key chord, bool shift, bool ctrl, bool alt) =>
+            (mods & Keymod.GUI) == 0 && shift == ((mods & Keymod.Shift) != 0) &&
+            ctrl == ((mods & Keymod.Ctrl) != 0) && alt == ((mods & Keymod.Alt) != 0) &&
+            key == Keys[chord];
+
+        void Offer(InputScope scope, bool global = false)
         {
-            Keycode.F2 => UIReadPath,
-            Keycode.Tab when ctrl => shift ? PreviousPage : NextPage,
-            Keycode.Tab => shift ? PreviousControl : NextControl,
-            Keycode.Space when ctrl && editing => OpenSuggestions,
-            Keycode.Space when !editing => Pick("Trail.Step", Toggle, Activate, Open),
-            Keycode.Return when choices => AcceptSuggestion,
-            Keycode.Return => Pick(FollowLink, Open, Activate, DefaultAction, Toggle, EditOrCommit, BranchOpen),
-            Keycode.Escape when choices => DismissSuggestions,
-            Keycode.Escape => Pick(Cancel, BranchCancel, GlobalSearchClear),
-            Keycode.Up when UI.FocusedWidget is SpinBox => Increase,
-            Keycode.Down when UI.FocusedWidget is SpinBox => Decrease,
-            Keycode.Up => Pick(PreviousSuggestion, LineUp, Up, BranchPrevious, Previous, PreviousControl),
-            Keycode.Down => Pick(NextSuggestion, LineDown, Down, BranchNext, Next, NextControl),
-            Keycode.Left => shift && editing ? SelectLeft : Pick(CursorLeft, Left, Collapse, BranchCollapse, PreviousButton, Decrease, Previous),
-            Keycode.Right => shift && editing ? SelectRight : Pick(CursorRight, Right, Expand, BranchExpand, NextButton, Increase, Next),
-            Keycode.Home => Pick(LineStart, First, Minimum),
-            Keycode.End => Pick(LineEnd, Last, Maximum),
-            Keycode.Backspace => Pick(DeleteBack, GlobalSearchBackspace),
-            Keycode.Delete => DeleteForward,
-            Keycode.Pageup => Pick(PreviousInput, PreviousSection),
-            Keycode.Pagedown => Pick(NextInput, NextSection),
-            Keycode.C when ctrl && editing => Copy,
-            Keycode.V when ctrl && editing => Paste,
-            Keycode.X when ctrl && editing => Cut,
-            Keycode.A when ctrl && editing => SelectAll,
-            Keycode.Z when ctrl && editing => Undo,
-            Keycode.Y when ctrl && editing => Redo,
-            _ => null
-        };
-        if (command != null) UI.Dispatch(command, repeat ? ActionPhase.Repeated : ActionPhase.Started);
+            foreach (var action in scope.Actions)
+            {
+                if (action.Global != global) continue;
+                bool matched = false;
+                KeyboardProfile.Apply(scope, action, (chord, shift, ctrl, alt, _) =>
+                {
+                    if (Match(chord, shift, ctrl, alt) && KeyboardProfile.MatchesContext(scope, action, chord))
+                        matched = true;
+                });
+                if (action.Id == "Trail.Step") matched = Match(KeyboardProfile.Key.Space, false, false, false);
+                if (!matched) continue;
+                scope.ExecuteAction(action, input, phase);
+                if (input.Prevented) return;
+            }
+        }
+
+        Offer(UI, global: true);
+        if (!input.Prevented && UI.HasSearchQuery && key is Keycode.Escape or Keycode.Backspace)
+            Offer(UI);
+        for (var node = UI.FocusedWidget; node != null && !input.Prevented; node = node.Parent)
+        {
+            Offer(node);
+            if (node.TrapInput) input.Prevent();
+        }
+        if (!input.Prevented) Offer(UI);
         Pump();
     }
+
+    static readonly Dictionary<KeyboardProfile.Key, Keycode> Keys = Enum.GetValues<KeyboardProfile.Key>()
+        .ToDictionary(k => k, k => k switch
+        {
+            KeyboardProfile.Key.Enter => Keycode.Return,
+            KeyboardProfile.Key.UpArrow => Keycode.Up,
+            KeyboardProfile.Key.DownArrow => Keycode.Down,
+            KeyboardProfile.Key.LeftArrow => Keycode.Left,
+            KeyboardProfile.Key.RightArrow => Keycode.Right,
+            >= KeyboardProfile.Key.Digit0 and <= KeyboardProfile.Key.Digit9 =>
+                (Keycode)('0' + (int)k - (int)KeyboardProfile.Key.Digit0),
+            _ => Enum.Parse<Keycode>(k.ToString(), ignoreCase: true)
+        });
 
     public void Dispose() => UI.Dispose();
 }

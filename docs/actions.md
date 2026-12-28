@@ -1,6 +1,6 @@
-# Actions and recommended inputs
+# Default keyboard reference
 
-The host maps device input to action IDs. The keyboard examples below are suggestions for a host profile. NodeUI installs no shortcuts. A host can poll controllers or subscribe to engine input events. Deliver transitions on the UI thread.
+The host maps device input to action IDs. Inkbound and the SDL3 demo share the [reference keyboard profile](../examples/KeyboardProfile.cs). NodeUI installs no shortcuts. A host can poll controllers or subscribe to engine input events. Deliver transitions on the UI thread.
 
 ```csharp
 var actions = ui.GetAvailableActions();
@@ -36,11 +36,11 @@ Registration replaces an ID on the same scope. Call `RemoveAction` to unregister
 
 ## Reading the reference
 
-Containers expose actions according to their navigation policy. Panels use control traversal. Lists and trees use item traversal and share paging. Horizontal lists override the direction keys. Items use Enter for activation. Buttons, radio buttons and table rows also support Space. For multiple dropdown selection, Space toggles an option and Enter confirms. Suggestion commands take priority while suggestions are visible.
+Containers expose actions according to their navigation policy. Panels use control traversal. Lists and trees use item traversal and share paging. Horizontal lists override the direction keys. Items use Enter for activation. Buttons, radio buttons and table rows also support Space. MenuItem uses Enter only. For multiple dropdown selection, Space toggles an option and Enter confirms. Suggestion commands take priority while suggestions are visible.
 
 ## UIManager
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `UI.ReadPath` | Shift+F2 |
 | `Search.Clear` | Escape |
@@ -48,7 +48,7 @@ Containers expose actions according to their navigation policy. Panels use contr
 
 ## Expandable widgets
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `Branch.Expand` | RightArrow |
 | `Branch.Open` | Enter |
@@ -59,19 +59,19 @@ Containers expose actions according to their navigation policy. Panels use contr
 
 ## Buttons and radio buttons
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `Activate` | Enter / Space |
 
 ## Tri-state checkbox
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `Toggle` | Space |
 
 ## Panels, lists and trees
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `SearchBackspace` | Backspace |
 | `SearchClear` | Escape |
@@ -86,14 +86,14 @@ Containers expose actions according to their navigation policy. Panels use contr
 
 ## HorizontalList
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `Previous` | LeftArrow |
 | `Next` | RightArrow |
 
 ## DataTable
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `Up` | UpArrow |
 | `Down` | DownArrow |
@@ -111,7 +111,7 @@ Containers expose actions according to their navigation policy. Panels use contr
 
 ## Dialog
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `Cancel` | Escape |
 | `DefaultAction` | Enter |
@@ -120,21 +120,21 @@ Containers expose actions according to their navigation policy. Panels use contr
 
 ## Dropdown
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `Cancel` | Escape |
 | `Open` | Enter / Space / Alt+DownArrow |
 
 ## Open dropdown and options
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `CloseOptions` | Alt+UpArrow |
 | `ToggleOption` | Space |
 
 ## EditBox
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `Cancel` | Escape |
 | `Indent` | Tab |
@@ -177,7 +177,7 @@ Containers expose actions according to their navigation policy. Panels use contr
 
 ## Grid
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `Up` | UpArrow |
 | `Down` | DownArrow |
@@ -192,7 +192,7 @@ Containers expose actions according to their navigation policy. Panels use contr
 
 ## List and tree selection
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `SelectToggle` | Ctrl+Space |
 | `SelectRow` | Space |
@@ -202,7 +202,7 @@ Containers expose actions according to their navigation policy. Panels use contr
 
 ## TabControl
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `NextControl` | Tab |
 | `PreviousControl` | Shift+Tab |
@@ -212,7 +212,13 @@ Containers expose actions according to their navigation policy. Panels use contr
 
 ## Edit box suggestions
 
-| Action | Suggested input |
+Ctrl+Space opens a focused list. Up and Down use ordinary list navigation.
+Home and End jump to the first and last results. Enter accepts without submitting
+and Escape returns to the unchanged draft. Page Up and Page Down recall history
+while editing with the list closed.
+
+
+| Action | Default input |
 | --- | --- |
 | `NextSuggestion` | DownArrow |
 | `PreviousSuggestion` | UpArrow |
@@ -224,7 +230,7 @@ Containers expose actions according to their navigation policy. Panels use contr
 
 ## Items and trees
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `Activate` | Enter |
 | `Expand` | RightArrow |
@@ -235,7 +241,7 @@ Containers expose actions according to their navigation policy. Panels use contr
 
 ## Sliders and checkboxes
 
-| Action | Suggested input |
+| Action | Default input |
 | --- | --- |
 | `Minimum` | Home |
 | `Maximum` | End |
@@ -247,11 +253,11 @@ Containers expose actions according to their navigation policy. Panels use contr
 
 ## Additional controls
 
-| Control | Actions | Suggested input |
+| Control | Actions | Default input |
 | --- | --- | --- |
 | Toolbar | Previous, Next | Left and Right |
 | SpinBox | Increase, Decrease | Up and Down |
-| DocumentViewer | PreviousSection, NextSection, FollowLink | Shift+H, H, Enter |
+| DocumentViewer | PreviousSection, NextSection, FollowLink | PageUp, PageDown, Enter |
 
 SpinBox edits a decimal draft and respects Step, Minimum, Maximum and Culture.
 Commit validates the draft. DocumentViewer.SetDocument takes one-based heading
