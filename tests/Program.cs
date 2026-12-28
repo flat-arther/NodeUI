@@ -392,7 +392,7 @@ editor.Suggestions = new() { Items = new[] {"alpha","amber"} };
 Type("a");
 Check(!editor.SuggestionsOpen && editor.SuggestionItems.Count == 2, "matches stay closed");
 Press("OpenSuggestions");
-Check(editor.SuggestionsOpen && editor.Buffer == "a", "manual suggestions keep draft");
+Check(editor.SuggestionsOpen && editor.Buffer == "a" && editor.IsLeaf() && !editor.Expanded, "manual suggestions keep draft and branch state");
 Check(ui.FocusedWidget?.Parent == editor.SuggestionList && editor.SuggestionList?.Children.Count == 2, "suggestions focus list rows");
 Press("Next"); Check(editor.CurrentSuggestion?.Text == "amber", "ordinary list navigation browses suggestions");
 Press("PreviousSuggestion"); Press("NextSuggestion"); Press("AcceptSuggestion");

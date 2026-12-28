@@ -223,6 +223,7 @@ public partial class EditBox
 
     private sealed class ChoiceList(string id) : ListWidget(id)
     {
+        internal override bool ParticipatesInExpansion => false;
         // Text input belongs to the draft only after the popup closes.
         public override bool OnCharInput(string text) => true;
     }
