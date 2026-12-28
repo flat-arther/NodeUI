@@ -2,7 +2,7 @@
 
 A headless, keyboard-navigable UI for .NET Standard 2.0 and .NET 10. The library has no game or screen reader dependency. It originated in the Inkbound Access widget framework.
 
-I maintain NodeUI primarily for personal use in my own projects. You?re welcome to use, modify, and share it under the [MIT license](LICENSE).
+I maintain NodeUI primarily for personal use in my own projects. You are welcome to use, modify, and share it under the [MIT license](LICENSE).
 
 ```csharp
 using NodeUI;
